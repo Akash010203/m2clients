@@ -36,35 +36,62 @@ export async function POST(req: Request) {
   let sentCount = 0;
 
   const batchSummary = await runInBatches(activeClinics, 10, async (clinic) => {
-    const [remindersRes, completedByCompletedAtRes, googleRes, lowRes] =
-      await Promise.all([
-        admin
-          .from("message_logs")
-          .select("id", { count: "exact", head: true })
-          .eq("clinic_id", clinic.id)
-          .eq("direction", "outbound")
-          .eq("category", "utility_recall")
-          .in("status", ["sent", "delivered"])
-          .gte("created_at", sevenDaysAgoIso),
-        admin
-          .from("visits_and_recalls")
-          .select("id", { count: "exact", head: true })
-          .eq("clinic_id", clinic.id)
-          .eq("status", "completed")
-          .gte("completed_at", sevenDaysAgoIso),
-        admin
-          .from("feedback")
-          .select("id", { count: "exact", head: true })
-          .eq("clinic_id", clinic.id)
-          .eq("routed_to_google", true)
-          .gte("created_at", sevenDaysAgoIso),
-        admin
-          .from("feedback")
-          .select("id", { count: "exact", head: true })
-          .eq("clinic_id", clinic.id)
-          .eq("routed_to_google", false)
-          .gte("created_at", sevenDaysAgoIso),
-      ]);
+    const [
+      remindersRes,
+      completedByCompletedAtRes,
+      googleRes,
+      lowRes,
+      qrTotalRes,
+      qrGoogleRes,
+      qrAlertsRes,
+    ] = await Promise.all([
+      admin
+        .from("message_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("direction", "outbound")
+        .eq("category", "utility_recall")
+        .in("status", ["sent", "delivered"])
+        .gte("created_at", sevenDaysAgoIso),
+      admin
+        .from("visits_and_recalls")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("status", "completed")
+        .gte("completed_at", sevenDaysAgoIso),
+      admin
+        .from("feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("routed_to_google", true)
+        .gte("created_at", sevenDaysAgoIso),
+      admin
+        .from("feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("routed_to_google", false)
+        .gte("created_at", sevenDaysAgoIso),
+      admin
+        .from("feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("source", "static_qr")
+        .gte("created_at", sevenDaysAgoIso),
+      admin
+        .from("feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("source", "static_qr")
+        .eq("routed_to_google", true)
+        .gte("created_at", sevenDaysAgoIso),
+      admin
+        .from("feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("clinic_id", clinic.id)
+        .eq("source", "static_qr")
+        .eq("routed_to_google", false)
+        .gte("created_at", sevenDaysAgoIso),
+    ]);
 
     let recallsCompleted = completedByCompletedAtRes.count ?? 0;
     if (completedByCompletedAtRes.error) {
@@ -81,6 +108,16 @@ export async function POST(req: Request) {
     const remindersSent = remindersRes.count ?? 0;
     const googleReviews = googleRes.count ?? 0;
     const complaintsCaught = lowRes.count ?? 0;
+    const qrTotalScans = qrTotalRes.error ? 0 : qrTotalRes.count ?? 0;
+    const qrGoogleRoutes = qrGoogleRes.error ? 0 : qrGoogleRes.count ?? 0;
+    const qrManagerAlerts = qrAlertsRes.error ? 0 : qrAlertsRes.count ?? 0;
+
+    // For review-only cafes, send static QR scan metrics inside existing 6-variable template slot
+    const isCafe = clinic.specialty === "cafe";
+    const varRemindersOrScans = isCafe ? qrTotalScans : remindersSent;
+    const varCompleted = isCafe ? 0 : recallsCompleted;
+    const varGoogle = isCafe ? qrGoogleRoutes : googleReviews;
+    const varCaught = isCafe ? qrManagerAlerts : complaintsCaught;
 
     const res = await dispatchTemplateMessage({
       clinic,
@@ -91,12 +128,12 @@ export async function POST(req: Request) {
       variables: [
         clinic.doctor_name,
         clinic.name,
-        String(remindersSent),
-        String(recallsCompleted),
-        String(googleReviews),
-        String(complaintsCaught),
+        String(varRemindersOrScans),
+        String(varCompleted),
+        String(varGoogle),
+        String(varCaught),
       ],
-      payloadPreview: `Weekly digest: ${remindersSent} reminders, ${recallsCompleted} completed, ${googleReviews} 4-5★, ${complaintsCaught} 1-3★`,
+      payloadPreview: `Weekly digest: ${remindersSent} reminders, ${recallsCompleted} completed, ${googleReviews} 4-5★, ${complaintsCaught} 1-3★ | Static QR: ${qrTotalScans} scans (${qrGoogleRoutes} 4-5★, ${qrManagerAlerts} alerts)`,
     });
 
     if (res.ok) sentCount += 1;

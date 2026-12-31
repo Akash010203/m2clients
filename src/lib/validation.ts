@@ -36,8 +36,29 @@ export const indianPhoneSchema = z
   });
 
 const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuidRegex =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function slugifyBusinessName(raw: string): string {
+  return raw
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
+export const slugSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(2, "Slug must be at least 2 characters")
+  .max(64, "Slug must be at most 64 characters")
+  .regex(
+    slugRegex,
+    "Use lowercase letters, numbers, and single hyphens only (e.g., brew-house-bhopal)"
+  );
 
 export function isUuid(value: string): boolean {
   return uuidRegex.test(value);
@@ -99,10 +120,45 @@ export const feedbackSubmitSchema = z.object({
   comment: z.string().trim().max(1000).optional().nullable(),
 });
 
+export const staticQrFeedbackSchema = z
+  .object({
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().trim().max(1000).optional().nullable(),
+    customerName: z.string().trim().max(100).optional().nullable(),
+    customerPhone: z
+      .string()
+      .trim()
+      .optional()
+      .nullable()
+      .transform((val, ctx) => {
+        if (!val) return null;
+        const normalized = normalizeIndianPhone(val);
+        if (!normalized) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Enter a valid 10-digit Indian mobile number or leave blank",
+          });
+          return z.NEVER;
+        }
+        return normalized;
+      }),
+    tableOrRef: z.string().trim().max(60).optional().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.rating <= 3 && (!data.comment || data.comment.trim().length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["comment"],
+        message: "Please tell us briefly what went wrong",
+      });
+    }
+  });
+
 export const clinicConfigSchema = z.object({
   clerk_org_id: z.string().trim().min(3, "Clerk Organization ID is required").max(128),
-  name: z.string().trim().min(2, "Clinic name is required").max(120),
-  specialty: z.enum(["dental", "vet", "physio"]),
+  slug: slugSchema.optional().nullable().or(z.literal("")),
+  name: z.string().trim().min(2, "Business name is required").max(120),
+  specialty: z.enum(["dental", "vet", "physio", "gym", "salon", "cafe"]),
   city: z.string().trim().min(2).max(80).default("Bhopal"),
   logo_url: httpUrlSchema.optional().nullable().or(z.literal("")),
   doctor_name: z.string().trim().min(2, "Doctor name is required").max(100),
@@ -174,6 +230,7 @@ export const patientReplyAiSchema = z.object({
 export type CreateVisitInput = z.infer<typeof createVisitSchema>;
 export type ConsentSubmitInput = z.infer<typeof consentSubmitSchema>;
 export type FeedbackSubmitInput = z.infer<typeof feedbackSubmitSchema>;
+export type StaticQrFeedbackInput = z.infer<typeof staticQrFeedbackSchema>;
 export type ClinicConfigInput = z.infer<typeof clinicConfigSchema>;
 export type ExtractedRegisterRow = z.infer<typeof ocrRowSchema>;
 export type PatientReplyAiResult = z.infer<typeof patientReplyAiSchema>;

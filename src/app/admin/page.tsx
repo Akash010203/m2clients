@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Camera, Plus, Settings2 } from "lucide-react";
+import { Camera, Settings2 } from "lucide-react";
 import { requireSuperAdmin } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getClinicMonthlyOutboundCount } from "@/lib/whatsapp/dispatcher";
 import { usePreviewDataStore } from "@/lib/preview";
 import { getPreviewStore } from "@/lib/preview-store";
+import { AddBusinessMenu } from "@/components/admin/AddBusinessMenu";
 import { QuotaMeter } from "@/components/admin/QuotaMeter";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import type { ClinicRow } from "@/lib/types";
@@ -76,13 +77,7 @@ export default async function AdminDashboardPage() {
               <Camera className="h-4 w-4 text-sky-700" />
               OCR Batch Import
             </Link>
-            <Link
-              href="/admin/clinics/new"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition active:scale-[0.97] sm:flex-none"
-            >
-              <Plus className="h-4 w-4" />
-              Add Clinic
-            </Link>
+            <AddBusinessMenu />
           </div>
         </div>
       </LiquidGlass>
@@ -99,7 +94,7 @@ export default async function AdminDashboardPage() {
           blur={0.9}
           className="p-5"
         >
-          <p className="text-xs font-semibold text-slate-600">Active Clinics</p>
+          <p className="text-xs font-semibold text-slate-600">Active Businesses</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">
             {activeCount}
           </p>

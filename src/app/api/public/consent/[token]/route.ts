@@ -49,6 +49,7 @@ export async function GET(
       clinicName: clinic.name,
       clinicCity: clinic.city,
       clinicLogoUrl: clinic.logo_url,
+      specialty: clinic.specialty,
       patientFirstName: firstNameOnly(patient.name),
       language: patient.language,
       procedureName: visit.treatment_label,
@@ -73,7 +74,8 @@ export async function GET(
         id,
         name,
         city,
-        logo_url
+        logo_url,
+        specialty
       ),
       patients!inner (
         id,
@@ -115,6 +117,7 @@ export async function GET(
     clinicName: clinic.name,
     clinicCity: clinic.city,
     clinicLogoUrl: clinic.logo_url,
+    specialty: clinic.specialty,
     patientFirstName: firstNameOnly(patient.name),
     language: patient.language,
     procedureName: visit.treatment_label,

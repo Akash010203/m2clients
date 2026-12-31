@@ -1,4 +1,11 @@
-export type Specialty = "dental" | "vet" | "physio";
+export type Specialty =
+  | "dental"
+  | "vet"
+  | "physio"
+  | "gym"
+  | "salon"
+  | "cafe";
+export type FeedbackSource = "visit_link" | "static_qr";
 export type Language = "hi" | "en";
 export type WhatsAppMode = "manual_link" | "fast2sms";
 export type RecallStatus =
@@ -32,6 +39,7 @@ export type MessageStatus =
 export interface ClinicRow {
   id: string;
   clerk_org_id: string;
+  slug: string | null;
   name: string;
   specialty: Specialty;
   city: string;
@@ -111,11 +119,16 @@ export interface ConsentRow {
 export interface FeedbackRow {
   id: string;
   clinic_id: string;
-  visit_id: string;
-  patient_id: string;
+  visit_id: string | null;
+  patient_id: string | null;
   rating: number;
   comment: string | null;
   routed_to_google: boolean;
+  source?: FeedbackSource;
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  table_or_ref?: string | null;
+  submitter_hash?: string | null;
   doctor_alerted_at: string | null;
   created_at: string;
 }

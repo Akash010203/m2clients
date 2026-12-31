@@ -4,17 +4,20 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import type { ClinicRow, Specialty, WhatsAppMode } from "@/lib/types";
+import { slugifyBusinessName } from "@/lib/validation";
 import { CloudinaryLogoUploader } from "@/components/admin/CloudinaryLogoUploader";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 
 interface ClinicConfigFormProps {
   mode: "create" | "edit";
   initialClinic?: ClinicRow;
+  defaultSpecialty?: Specialty;
 }
 
 export function ClinicConfigForm({
   mode,
   initialClinic,
+  defaultSpecialty = "dental",
 }: ClinicConfigFormProps) {
   const router = useRouter();
 
@@ -22,8 +25,9 @@ export function ClinicConfigForm({
     initialClinic?.clerk_org_id ?? ""
   );
   const [name, setName] = useState(initialClinic?.name ?? "");
+  const [slug, setSlug] = useState(initialClinic?.slug ?? "");
   const [specialty, setSpecialty] = useState<Specialty>(
-    initialClinic?.specialty ?? "dental"
+    initialClinic?.specialty ?? defaultSpecialty
   );
   const [city, setCity] = useState(initialClinic?.city ?? "Bhopal");
   const [logoUrl, setLogoUrl] = useState(initialClinic?.logo_url ?? "");
@@ -97,6 +101,7 @@ export function ClinicConfigForm({
 
     const payload = {
       ...(mode === "create" ? { clerk_org_id: clerkOrgId.trim() } : {}),
+      slug: slug.trim().toLowerCase() || null,
       name: name.trim(),
       specialty,
       city: city.trim(),
@@ -232,7 +237,7 @@ export function ClinicConfigForm({
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Specialty
+              Specialty / Business Niche
             </label>
             <select
               value={specialty}
@@ -242,7 +247,30 @@ export function ClinicConfigForm({
               <option value="dental">Dental Clinic</option>
               <option value="vet">Pet / Veterinary Clinic</option>
               <option value="physio">Physiotherapy Center</option>
+              <option value="gym">Gym / Fitness</option>
+              <option value="salon">Salon / Studio</option>
+              <option value="cafe">Cafe / Restaurant (QR Reviews Only)</option>
             </select>
+          </div>
+
+          <div>
+            <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>Public QR Review Slug (/r/[slug])</span>
+              <button
+                type="button"
+                onClick={() => setSlug(slugifyBusinessName(name))}
+                className="font-bold text-sky-700 hover:underline"
+              >
+                Auto-generate
+              </button>
+            </label>
+            <input
+              type="text"
+              value={slug}
+              onChange={(e) => setSlug(e.target.value.toLowerCase())}
+              placeholder="e.g., brew-house-bhopal"
+              className={`${inputCls} font-mono`}
+            />
           </div>
 
           <div>

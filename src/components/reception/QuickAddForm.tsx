@@ -15,6 +15,7 @@ import {
   addDaysIso,
   todayIstIso,
 } from "@/lib/templates/presets";
+import { getNicheLabels } from "@/lib/templates/niche-labels";
 import { CounterQrModal } from "@/components/reception/CounterQrModal";
 import { SheetAutoSenderModal } from "@/components/reception/SheetAutoSenderModal";
 import LiquidGlass from "@/components/ui/LiquidGlass";
@@ -25,8 +26,14 @@ interface QuickAddFormProps {
 }
 
 export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
+  const labels = getNicheLabels(specialty);
   const presets = TREATMENT_PRESETS[specialty];
-  const defaultPreset = presets[0];
+  const defaultPreset = presets[0] ?? {
+    tag: "CUSTOM",
+    label: "Experience",
+    defaultDays: null,
+    defaultConsentRequired: false,
+  };
 
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -189,6 +196,32 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
     }
   }
 
+  // Cafes operate strictly as review-only QR venues with zero recall entry clutter
+  if (labels.reviewOnly) {
+    return (
+      <LiquidGlass
+        radius={34}
+        bezel={30}
+        depth={46}
+        zoom={1.09}
+        fringe={0.18}
+        blur={0.9}
+        className="space-y-3 p-6 text-center"
+      >
+        <span className="glass-pill inline-flex rounded-full px-3 py-1 text-xs font-bold text-sky-900">
+          {labels.specialtyDisplayName} • Review-Only Mode
+        </span>
+        <h1 className="text-lg font-bold text-slate-900">
+          Zero-Entry Static QR Reviews Active
+        </h1>
+        <p className="text-sm text-slate-700">
+          No patient recalls or staff data entry needed. Print your table/counter
+          QR standee from Founder Admin so guests can rate in 5 seconds.
+        </p>
+      </LiquidGlass>
+    );
+  }
+
   return (
     <>
       <LiquidGlass
@@ -292,7 +325,7 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
               htmlFor="patient-name"
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              {specialty === "vet" ? "Pet Parent Name" : "Patient Name"}
+              {labels.personLabel}
             </label>
             <div className="relative">
               <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -300,7 +333,7 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
                 id="patient-name"
                 type="text"
                 required
-                placeholder="e.g., Rajesh Sharma"
+                placeholder={labels.personPlaceholder}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="glass-input min-h-[48px] w-full rounded-2xl pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-400"
@@ -335,7 +368,7 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
               htmlFor="treatment-preset"
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              Treatment / Follow-up
+              {labels.itemLabel}
             </label>
             <select
               id="treatment-preset"
@@ -374,13 +407,13 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
               htmlFor="custom-label"
               className="mb-1 block text-xs font-semibold text-slate-700"
             >
-              Custom Treatment Label
+              {labels.customItemLabel}
             </label>
             <input
               id="custom-label"
               type="text"
               required
-              placeholder="e.g., Bridge Cementation / Shoulder Rehab"
+              placeholder={labels.customItemPlaceholder}
               value={customLabel}
               onChange={(e) => setCustomLabel(e.target.value)}
               className="glass-input min-h-[46px] w-full rounded-2xl px-3.5 text-sm text-slate-900"
@@ -435,7 +468,7 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
               onChange={(e) => setConsentRequired(e.target.checked)}
               className="h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-sky-500"
             />
-            <span>Needs zero-OTP procedure consent (Counter QR / WA)</span>
+            <span>{labels.consentCheckboxLabel}</span>
           </label>
         </div>
 

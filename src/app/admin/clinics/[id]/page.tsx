@@ -8,6 +8,7 @@ import { usePreviewDataStore } from "@/lib/preview";
 import { getPreviewStore } from "@/lib/preview-store";
 import { isUuid } from "@/lib/validation";
 import { ClinicConfigForm } from "@/components/admin/ClinicConfigForm";
+import { PrintableQrGenerator } from "@/components/admin/PrintableQrGenerator";
 import { QuotaMeter } from "@/components/admin/QuotaMeter";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import type { ClinicRow } from "@/lib/types";
@@ -74,6 +75,18 @@ export default async function EditClinicPage({
       </LiquidGlass>
 
       <ClinicConfigForm mode="edit" initialClinic={clinicRow} />
+
+      <PrintableQrGenerator
+        slug={clinicRow.slug}
+        businessName={clinicRow.name}
+        city={clinicRow.city}
+        logoUrl={clinicRow.logo_url}
+        appUrl={
+          process.env.NEXT_PUBLIC_APP_URL ||
+          process.env.URL ||
+          "http://localhost:3000"
+        }
+      />
     </div>
   );
 }

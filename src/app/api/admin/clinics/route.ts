@@ -68,6 +68,7 @@ export async function POST(req: Request) {
       const created: ClinicRow = {
         id: crypto.randomUUID(),
         ...input,
+        slug: input.slug || null,
         logo_url: input.logo_url || null,
         google_review_url: input.google_review_url || null,
         clinic_timings_text: input.clinic_timings_text ?? null,
@@ -91,6 +92,7 @@ export async function POST(req: Request) {
       .from("clinics")
       .insert({
         ...input,
+        slug: input.slug || null,
         logo_url: input.logo_url || null,
         google_review_url: input.google_review_url || null,
       })

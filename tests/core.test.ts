@@ -6,6 +6,9 @@ import {
   normalizeIndianPhone,
   isUuid,
   httpUrlSchema,
+  slugSchema,
+  slugifyBusinessName,
+  staticQrFeedbackSchema,
   createVisitSchema,
   consentSubmitSchema,
   feedbackSubmitSchema,
@@ -19,6 +22,7 @@ import {
   diffDaysIso,
   formatDateIndian,
 } from "../src/lib/templates/presets";
+import { getNicheLabels } from "../src/lib/templates/niche-labels";
 import {
   buildRecallWaLink,
   buildConsentWaLink,
@@ -406,4 +410,45 @@ test("Excel/CSV/PDF phone extractor normalizes, deduplicates, and filters invali
   assert.equal(extracted[2].name, "Patient");
   assert.equal(extracted[2].confidence, "medium");
   assert.equal(extracted[2].treatmentLabel, "Scaling 6M");
+});
+
+test("Multi-niche presets (gym, salon, cafe), niche labels, slugs, and static QR feedback schema", () => {
+  assert.equal(TREATMENT_PRESETS.gym.length, 5);
+  assert.equal(TREATMENT_PRESETS.salon.length, 4);
+  assert.equal(TREATMENT_PRESETS.cafe.length, 0);
+
+  assert.equal(getNicheLabels("gym").personLabel, "Member Name");
+  assert.match(getNicheLabels("gym").consentTitleEn, /Injury Waiver/);
+  assert.equal(getNicheLabels("salon").personLabel, "Customer Name");
+  assert.equal(getNicheLabels("cafe").reviewOnly, true);
+  assert.equal(getNicheLabels("cafe").showTableRef, true);
+
+  assert.equal(
+    slugifyBusinessName("Brew House Cafe — Bhopal!"),
+    "brew-house-cafe-bhopal"
+  );
+  assert.equal(slugSchema.safeParse("brew-house-bhopal").success, true);
+  assert.equal(slugSchema.safeParse("Bad Slug!").success, false);
+  assert.equal(slugSchema.safeParse("-leading-hyphen").success, false);
+
+  // 4-5★ needs no comment
+  assert.equal(
+    staticQrFeedbackSchema.safeParse({ rating: 5 }).success,
+    true
+  );
+  // 1-3★ requires comment for Tell the Manager Right Now
+  assert.equal(
+    staticQrFeedbackSchema.safeParse({ rating: 2, comment: "" }).success,
+    false
+  );
+  assert.equal(
+    staticQrFeedbackSchema.safeParse({
+      rating: 2,
+      comment: "Cold coffee took 25 minutes",
+      customerName: "Aarav",
+      customerPhone: "+91 98260 12345",
+      tableOrRef: "Table 4",
+    }).success,
+    true
+  );
 });

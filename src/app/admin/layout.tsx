@@ -79,7 +79,7 @@ export default async function AdminLayout({
                   className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition hover:bg-white/60 hover:text-slate-900"
                 >
                   <Plus className="h-3.5 w-3.5 text-sky-600" />
-                  Add Clinic
+                  Add Business
                 </Link>
                 <Link
                   href="/admin/batch-import"
@@ -121,7 +121,7 @@ export default async function AdminLayout({
             className="glass-pill inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-800"
           >
             <Plus className="h-3.5 w-3.5 text-sky-600" />
-            Add Clinic
+            Add Business
           </Link>
           <Link
             href="/admin/batch-import"

@@ -104,6 +104,65 @@ export const TREATMENT_PRESETS: Record<Specialty, TreatmentPreset[]> = {
       defaultConsentRequired: false,
     },
   ],
+  gym: [
+    {
+      tag: "GYM_MONTHLY",
+      label: "Monthly Membership",
+      defaultDays: 30,
+      defaultConsentRequired: true,
+    },
+    {
+      tag: "GYM_QUARTERLY",
+      label: "Quarterly Plan",
+      defaultDays: 90,
+      defaultConsentRequired: true,
+    },
+    {
+      tag: "GYM_HALF_YEARLY",
+      label: "Half-Yearly Plan",
+      defaultDays: 180,
+      defaultConsentRequired: true,
+    },
+    {
+      tag: "GYM_PT_RENEWAL",
+      label: "Personal Training Renewal",
+      defaultDays: 30,
+      defaultConsentRequired: false,
+    },
+    {
+      tag: "CUSTOM",
+      label: "Custom Date",
+      defaultDays: 30,
+      defaultConsentRequired: false,
+    },
+  ],
+  salon: [
+    {
+      tag: "SALON_HAIR_GROOMING",
+      label: "Hair / Grooming Follow-up",
+      defaultDays: 30,
+      defaultConsentRequired: false,
+    },
+    {
+      tag: "SALON_SKIN_KERATIN",
+      label: "Skin / Keratin Follow-up",
+      defaultDays: 45,
+      defaultConsentRequired: true,
+    },
+    {
+      tag: "SALON_BRIDAL_PACKAGE",
+      label: "Bridal / Package Sitting",
+      defaultDays: 14,
+      defaultConsentRequired: true,
+    },
+    {
+      tag: "CUSTOM",
+      label: "Custom Date",
+      defaultDays: 30,
+      defaultConsentRequired: false,
+    },
+  ],
+  cafe: [],
 };
 
 /**

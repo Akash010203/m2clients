@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CalendarCheck2, ShieldCheck, Star, ArrowRight } from "lucide-react";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import {
+  PREVIEW_CAFE_SLUG,
   PREVIEW_CONSENT_TOKEN,
   PREVIEW_FEEDBACK_TOKEN,
   isLocalPreviewMode,
@@ -166,6 +167,12 @@ export default async function HomePage() {
                 className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
               >
                 5-Star Feedback Router
+              </Link>
+              <Link
+                href={`/r/${PREVIEW_CAFE_SLUG}`}
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-sky-900"
+              >
+                Cafe Static QR (/r/slug)
               </Link>
               <a
                 href="/api/health"

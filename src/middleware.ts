@@ -4,6 +4,9 @@ import { isLocalPreviewMode } from "@/lib/preview";
 
 const clerkHandler = clerkMiddleware();
 
+// Note: Public patient/guest routes (/c/*, /f/*, /r/*, /api/public/* including
+// /api/public/qr-feedback/*) remain 100% public with zero Clerk login required
+// because clerkMiddleware() only enforces auth where pages/APIs call auth guards.
 export default function middleware(req: NextRequest, evt: NextFetchEvent) {
   if (isLocalPreviewMode()) {
     return NextResponse.next();

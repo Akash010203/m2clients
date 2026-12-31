@@ -3,8 +3,9 @@
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import { CheckCircle2, Download, Loader2, ShieldCheck } from "lucide-react";
-import type { Language } from "@/lib/types";
+import type { Language, Specialty } from "@/lib/types";
 import { DPDP_CONSENT_NOTICE } from "@/lib/templates/presets";
+import { getNicheLabels } from "@/lib/templates/niche-labels";
 import { SignaturePad } from "@/components/patient/SignaturePad";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 
@@ -12,6 +13,7 @@ interface ConsentPageData {
   clinicName: string;
   clinicCity: string;
   clinicLogoUrl: string | null;
+  specialty?: Specialty;
   patientFirstName: string;
   language: Language;
   procedureName: string;
@@ -111,6 +113,9 @@ export default function PublicConsentPage({
   }
 
   const copy = DPDP_CONSENT_NOTICE[lang];
+  const nicheLabels = getNicheLabels(data.specialty ?? "dental");
+  const consentHeading =
+    lang === "hi" ? nicheLabels.consentTitleHi : nicheLabels.consentTitleEn;
 
   return (
     <LiquidGlass
@@ -205,7 +210,7 @@ export default function PublicConsentPage({
           <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-3.5 backdrop-blur-sm">
             <div className="flex items-center gap-2 text-xs font-bold text-sky-900">
               <ShieldCheck className="h-4 w-4 shrink-0" />
-              <span>{copy.title}</span>
+              <span>{consentHeading}</span>
             </div>
             <p className="mt-1 text-xs font-medium text-sky-800">
               {copy.subtitle}

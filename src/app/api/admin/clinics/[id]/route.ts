@@ -78,6 +78,9 @@ export async function PATCH(
     }
 
     const updates: Record<string, unknown> = { ...parsed.data };
+    if ("slug" in updates) {
+      updates.slug = updates.slug || null;
+    }
     if ("logo_url" in updates) {
       updates.logo_url = updates.logo_url || null;
     }
