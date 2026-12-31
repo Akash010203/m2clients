@@ -267,29 +267,29 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
             </select>
           </div>
 
-          <div className="flex items-end gap-2">
+          <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
             <button
               type="button"
               onClick={() => setTab("photo")}
-              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition ${
                 tab === "photo"
                   ? "border border-sky-400/70 bg-white/85 text-blue-700 shadow-sm"
                   : "glass-pill text-slate-700"
               }`}
             >
-              <Camera className="h-4 w-4" />
+              <Camera className="h-4 w-4 shrink-0" />
               Register Photo OCR
             </button>
             <button
               type="button"
               onClick={() => setTab("csv")}
-              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition ${
                 tab === "csv"
                   ? "border border-sky-400/70 bg-white/85 text-blue-700 shadow-sm"
                   : "glass-pill text-slate-700"
               }`}
             >
-              <FileSpreadsheet className="h-4 w-4" />
+              <FileSpreadsheet className="h-4 w-4 shrink-0" />
               Paste CSV
             </button>
           </div>
@@ -386,7 +386,91 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
             )}
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Phone-friendly stacked editor cards */}
+          <div className="space-y-3 md:hidden">
+            {rows.map((r) => {
+              const phoneValid = Boolean(normalizeIndianPhone(r.phone));
+              const cardBorder = !phoneValid
+                ? "border-red-300 bg-red-50/70"
+                : r.confidence === "low"
+                  ? "border-amber-300 bg-amber-50/70"
+                  : "border-white/85 bg-white/45";
+              return (
+                <div
+                  key={r.id}
+                  className={`space-y-2.5 rounded-2xl border p-3.5 text-xs backdrop-blur-sm ${cardBorder}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold capitalize text-slate-700">
+                      Confidence: {r.confidence}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => deleteRow(r.id)}
+                      aria-label="Remove row"
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-white/75 text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      value={r.phone}
+                      onChange={(e) =>
+                        updateRow(r.id, { phone: e.target.value })
+                      }
+                      placeholder="10-digit mobile"
+                      className={`glass-input min-h-[44px] w-full rounded-xl px-3 font-mono ${
+                        phoneValid ? "" : "border-red-400 text-red-700"
+                      }`}
+                    />
+                    <input
+                      type="text"
+                      value={r.name}
+                      onChange={(e) =>
+                        updateRow(r.id, { name: e.target.value })
+                      }
+                      placeholder="Patient name"
+                      className="glass-input min-h-[44px] w-full rounded-xl px-3"
+                    />
+                    {selectedClinic?.specialty === "vet" && (
+                      <input
+                        type="text"
+                        value={r.petName}
+                        onChange={(e) =>
+                          updateRow(r.id, { petName: e.target.value })
+                        }
+                        placeholder="Pet name"
+                        className="glass-input min-h-[44px] w-full rounded-xl px-3"
+                      />
+                    )}
+                    <input
+                      type="text"
+                      value={r.treatmentLabel}
+                      onChange={(e) =>
+                        updateRow(r.id, { treatmentLabel: e.target.value })
+                      }
+                      placeholder="Treatment"
+                      className="glass-input min-h-[44px] w-full rounded-xl px-3"
+                    />
+                    <input
+                      type="date"
+                      value={r.nextDueDate}
+                      onChange={(e) =>
+                        updateRow(r.id, { nextDueDate: e.target.value })
+                      }
+                      className="glass-input min-h-[44px] w-full rounded-xl px-3"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop/Tablet table view */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[680px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
@@ -491,7 +575,7 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
               type="button"
               disabled={saving || invalidCount > 0}
               onClick={() => void handleConfirmBatch()}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.03] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Confirm &amp; Save Batch ({rows.length} rows)

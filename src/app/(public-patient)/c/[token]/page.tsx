@@ -149,7 +149,7 @@ export default function PublicConsentPage({
           </div>
         </div>
 
-        <div className="flex rounded-full border border-white/90 bg-white/45 p-0.5 text-xs font-semibold backdrop-blur-md">
+        <div className="flex shrink-0 rounded-full border border-white/90 bg-white/45 p-0.5 text-xs font-semibold backdrop-blur-md">
           <button
             type="button"
             onClick={() => setLang("hi")}
@@ -212,7 +212,7 @@ export default function PublicConsentPage({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-white/85 bg-white/45 p-3 text-xs backdrop-blur-sm">
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-white/85 bg-white/45 p-3 text-xs backdrop-blur-sm sm:grid-cols-2 sm:gap-3">
             <div>
               <span className="text-slate-600">
                 {lang === "hi" ? "मरीज़" : "Patient"}

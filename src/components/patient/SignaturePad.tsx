@@ -198,7 +198,7 @@ export function SignaturePad({
         <button
           type="button"
           onClick={handleClear}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           <Eraser className="h-3.5 w-3.5" />
           {clearLabel}

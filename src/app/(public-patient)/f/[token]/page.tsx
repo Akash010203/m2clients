@@ -101,7 +101,7 @@ export default function PublicFeedbackPage({
           </div>
         </div>
 
-        <div className="flex rounded-full border border-white/90 bg-white/45 p-0.5 text-xs font-semibold backdrop-blur-md">
+        <div className="flex shrink-0 rounded-full border border-white/90 bg-white/45 p-0.5 text-xs font-semibold backdrop-blur-md">
           <button
             type="button"
             onClick={() => setLang("hi")}

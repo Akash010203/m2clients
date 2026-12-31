@@ -22,7 +22,7 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center px-3 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(2rem+env(safe-area-inset-top))] sm:px-4 sm:py-12">
       <LiquidGlass
         radius={36}
         bezel={30}
@@ -139,31 +139,31 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/due"
-                className="glass-pill inline-flex min-h-[42px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
               >
                 Due Today Queue
               </Link>
               <Link
                 href="/history"
-                className="glass-pill inline-flex min-h-[42px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
               >
                 History &amp; Consent PDFs
               </Link>
               <Link
                 href="/admin/batch-import"
-                className="glass-pill inline-flex min-h-[42px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
               >
                 OCR Batch Import
               </Link>
               <Link
                 href={`/c/${PREVIEW_CONSENT_TOKEN}`}
-                className="glass-pill inline-flex min-h-[42px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
               >
                 Zero-OTP Consent Page
               </Link>
               <Link
                 href={`/f/${PREVIEW_FEEDBACK_TOKEN}`}
-                className="glass-pill inline-flex min-h-[42px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-slate-800"
               >
                 5-Star Feedback Router
               </Link>
@@ -171,7 +171,7 @@ export default async function HomePage() {
                 href="/api/health"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="glass-pill inline-flex min-h-[42px] items-center justify-center rounded-full px-4 text-xs font-bold text-teal-800"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-teal-800"
               >
                 Backend /api/health
               </a>

@@ -122,7 +122,11 @@ export function StarRatingRouter({
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-center gap-2 sm:gap-3" role="radiogroup" aria-label="Rate your visit">
+      <div
+        className="mx-auto grid max-w-xs grid-cols-5 gap-1.5 sm:max-w-sm sm:gap-3"
+        role="radiogroup"
+        aria-label="Rate your visit"
+      >
         {[1, 2, 3, 4, 5].map((star) => {
           const active = star <= selected;
           return (
@@ -132,10 +136,10 @@ export function StarRatingRouter({
               disabled={submitting}
               aria-label={`${star} star${star > 1 ? "s" : ""}`}
               onClick={() => handleStarTap(star)}
-              className="glass-pill flex h-14 w-14 items-center justify-center rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="glass-pill flex aspect-square min-h-[44px] w-full items-center justify-center rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
               <Star
-                className={`h-8 w-8 transition ${
+                className={`h-7 w-7 transition sm:h-8 sm:w-8 ${
                   active
                     ? "fill-amber-400 text-amber-400"
                     : "text-slate-300 hover:text-amber-300"

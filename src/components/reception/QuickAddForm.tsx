@@ -201,7 +201,7 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
         className="p-5 sm:p-6"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-lg font-bold text-slate-900">
               Quick Patient Entry
@@ -418,22 +418,22 @@ export function QuickAddForm({ specialty, whatsappMode }: QuickAddFormProps) {
 
         {/* 2 Checkboxes */}
         <div className="space-y-2.5 rounded-2xl border border-white/85 bg-white/40 p-3.5 shadow-[inset_1px_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-md">
-          <label className="flex min-h-[36px] cursor-pointer items-center gap-3 text-sm font-medium text-slate-800">
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-medium text-slate-800">
             <input
               type="checkbox"
               checked={sendFeedback}
               onChange={(e) => setSendFeedback(e.target.checked)}
-              className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-sky-500"
+              className="h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-sky-500"
             />
             <span>Send 2-hr smart 5★ feedback link</span>
           </label>
 
-          <label className="flex min-h-[36px] cursor-pointer items-center gap-3 text-sm font-medium text-slate-800">
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-medium text-slate-800">
             <input
               type="checkbox"
               checked={consentRequired}
               onChange={(e) => setConsentRequired(e.target.checked)}
-              className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-sky-500"
+              className="h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-sky-500"
             />
             <span>Needs zero-OTP procedure consent (Counter QR / WA)</span>
           </label>

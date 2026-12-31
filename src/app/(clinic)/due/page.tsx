@@ -224,7 +224,7 @@ export default function DuePage() {
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`min-h-[42px] rounded-full px-2 text-xs font-bold transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.03] active:scale-[0.96] sm:text-sm ${
+            className={`min-h-[42px] whitespace-nowrap rounded-full px-1.5 text-[11px] font-bold transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.96] sm:px-2 sm:text-sm ${
               tab === t.key
                 ? "bg-white/85 text-blue-700 shadow-[inset_1.5px_1.5px_1px_rgba(255,255,255,0.98),0_4px_14px_rgba(56,189,248,0.18)]"
                 : "text-slate-700 hover:bg-white/35 hover:text-slate-900"

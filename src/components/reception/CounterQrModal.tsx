@@ -53,7 +53,7 @@ export function CounterQrModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-sm sm:p-4"
     >
       <LiquidGlass
         radius={34}
@@ -62,7 +62,7 @@ export function CounterQrModal({
         zoom={1.09}
         fringe={0.18}
         blur={0.9}
-        className="w-full max-w-sm p-6"
+        className="max-h-[92dvh] w-full max-w-sm overflow-y-auto overscroll-contain p-5 sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -80,7 +80,7 @@ export function CounterQrModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="glass-pill flex h-9 w-9 items-center justify-center rounded-full text-slate-600"
+            className="glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -91,8 +91,13 @@ export function CounterQrModal({
           finger. Zero OTP required.
         </p>
 
-        <div className="my-5 flex justify-center rounded-2xl border border-white/90 bg-white/90 p-5 shadow-inner">
-          <QRCodeSVG value={consentUrl} size={200} level="M" />
+        <div className="my-4 flex justify-center rounded-2xl border border-white/90 bg-white/90 p-4 shadow-inner sm:my-5 sm:p-5">
+          <QRCodeSVG
+            value={consentUrl}
+            size={200}
+            level="M"
+            className="h-auto w-full max-w-[196px]"
+          />
         </div>
 
         <div className="space-y-2.5">
@@ -112,7 +117,7 @@ export function CounterQrModal({
             <button
               type="button"
               onClick={handleCopy}
-              className="glass-pill flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold text-slate-800"
+              className="glass-pill flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold text-slate-800 sm:text-sm"
             >
               {copied ? (
                 <>
@@ -130,7 +135,7 @@ export function CounterQrModal({
               href={consentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="glass-pill flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold text-slate-800"
+              className="glass-pill flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold text-slate-800 sm:text-sm"
             >
               <ExternalLink className="h-4 w-4" />
               Open Here

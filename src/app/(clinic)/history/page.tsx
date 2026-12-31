@@ -162,10 +162,10 @@ export default function HistoryPage() {
                     {p.visits_and_recalls.slice(0, 3).map((v) => (
                       <div
                         key={v.id}
-                        className="flex items-center justify-between text-xs text-slate-800"
+                        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-slate-800"
                       >
-                        <span className="font-medium">{v.treatment_label}</span>
-                        <span className="text-slate-600">
+                        <span className="min-w-0 font-medium">{v.treatment_label}</span>
+                        <span className="shrink-0 text-slate-600">
                           {formatDateIndian(v.visit_date)} •{" "}
                           <span className="capitalize">{v.status}</span>
                         </span>
@@ -183,10 +183,10 @@ export default function HistoryPage() {
                     {p.feedback.slice(0, 2).map((f) => (
                       <div
                         key={f.id}
-                        className="flex items-center justify-between gap-2 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs"
                       >
-                        <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                        <span className="inline-flex min-w-0 flex-wrap items-center gap-1 font-semibold text-amber-600">
+                          <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
                           {f.rating}/5
                           {f.comment ? ` — "${f.comment}"` : ""}
                         </span>
@@ -228,7 +228,7 @@ export default function HistoryPage() {
                             type="button"
                             disabled={downloadingId === c.id}
                             onClick={() => void handleDownloadPdf(c.id)}
-                            className="glass-pill inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-blue-700 disabled:opacity-60"
+                            className="glass-pill inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold text-blue-700 disabled:opacity-60 sm:min-h-[36px] sm:w-auto"
                           >
                             {downloadingId === c.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -45,8 +45,8 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen pb-10">
-      <header className="sticky top-2.5 z-30 mx-auto max-w-5xl space-y-2 px-3 sm:px-4">
+    <div className="min-h-[100dvh] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+      <header className="sticky top-0 z-30 mx-auto max-w-5xl space-y-2 px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:px-4">
         <LiquidGlass
           radius={999}
           bezel={28}

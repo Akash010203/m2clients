@@ -68,17 +68,17 @@ export default async function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <Link
               href="/admin/batch-import"
-              className="glass-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-bold text-slate-800"
+              className="glass-pill inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold text-slate-800 sm:flex-none"
             >
               <Camera className="h-4 w-4 text-sky-700" />
               OCR Batch Import
             </Link>
             <Link
               href="/admin/clinics/new"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition hover:scale-[1.03] active:scale-[0.97]"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition active:scale-[0.97] sm:flex-none"
             >
               <Plus className="h-4 w-4" />
               Add Clinic

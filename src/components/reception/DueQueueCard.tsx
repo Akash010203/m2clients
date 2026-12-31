@@ -140,7 +140,7 @@ export function DueQueueCard({
           type="button"
           disabled={busyAction !== null}
           onClick={() => runAction("visited")}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60"
+          className="inline-flex min-h-[44px] min-w-[110px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.97] disabled:opacity-60"
         >
           {busyAction === "visited" ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -154,7 +154,7 @@ export function DueQueueCard({
           type="button"
           disabled={busyAction !== null}
           onClick={() => runAction("snooze_7d")}
-          className="glass-pill inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold text-slate-800 disabled:opacity-60"
+          className="glass-pill inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-bold text-slate-800 disabled:opacity-60"
         >
           {busyAction === "snooze_7d" ? (
             <Loader2 className="h-4 w-4 animate-spin" />

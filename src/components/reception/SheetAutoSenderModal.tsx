@@ -156,10 +156,13 @@ export function SheetAutoSenderModal({
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/35 p-2 backdrop-blur-sm sm:items-center sm:p-4"
     >
       <LiquidGlass
-        radius={28}
-        bezel={24}
-        depth={30}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto p-5 text-slate-900"
+        radius={32}
+        bezel={26}
+        depth={46}
+        zoom={1.09}
+        fringe={0.18}
+        blur={0.9}
+        className="max-h-[90dvh] w-full max-w-xl overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-900"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -179,7 +182,7 @@ export function SheetAutoSenderModal({
             type="button"
             onClick={onClose}
             aria-label="Close extractor"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-slate-600 hover:bg-white"
+            className="glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
@@ -301,7 +304,7 @@ export function SheetAutoSenderModal({
                         )
                       }
                       aria-label={`Remove ${c.phone}`}
-                      className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl p-2 text-rose-600 hover:bg-rose-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

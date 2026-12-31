@@ -95,8 +95,8 @@ export default async function ClinicLayout({
   const { clinic } = clinicContext;
 
   return (
-    <div className="min-h-screen pb-28">
-      <header className="sticky top-2.5 z-30 mx-auto max-w-2xl px-3">
+    <div className="min-h-[100dvh] pb-[calc(6.75rem+env(safe-area-inset-bottom))]">
+      <header className="sticky top-0 z-30 mx-auto max-w-2xl px-3 pt-[calc(0.625rem+env(safe-area-inset-top))]">
         <LiquidGlass
           radius={999}
           bezel={28}
@@ -106,8 +106,8 @@ export default async function ClinicLayout({
           blur={0.85}
           className="glass-header"
         >
-          <div className="flex h-14 items-center justify-between gap-2 px-3.5 sm:px-4">
-            <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
+            <div className="flex min-w-0 items-center gap-2">
               {clinic.logo_url ? (
                 <Image
                   src={clinic.logo_url}
@@ -125,28 +125,28 @@ export default async function ClinicLayout({
                 </div>
               )}
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
+                <p className="truncate text-[13px] font-bold text-slate-900 sm:text-sm">
                   {clinic.name}
                 </p>
-                <p className="truncate text-[11px] font-medium text-blue-700">
+                <p className="truncate text-[10.5px] font-medium text-blue-700 sm:text-[11px]">
                   {clinic.whatsapp_mode === "fast2sms"
-                    ? "Auto WhatsApp Active • Hindi & English"
-                    : "Manual WhatsApp Mode • Hindi & English"}
+                    ? "Auto WhatsApp Active"
+                    : "Manual WA • Hindi & EN"}
                 </p>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {isSuperAdmin && (
                 <Link
                   href="/admin"
-                  className="glass-pill rounded-full px-3 py-1 text-xs font-bold text-slate-800"
+                  className="glass-pill whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold text-slate-800 sm:px-3 sm:text-xs"
                 >
                   Admin
                 </Link>
               )}
               {preview ? (
-                <span className="glass-pill rounded-full border-amber-300/80 bg-amber-50/75 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                <span className="glass-pill whitespace-nowrap rounded-full border-amber-300/80 bg-amber-50/75 px-2 py-1 text-[10.5px] font-bold text-amber-800 sm:px-2.5 sm:text-[11px]">
                   Preview
                 </span>
               ) : (
