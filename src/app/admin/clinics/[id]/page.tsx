@@ -76,17 +76,19 @@ export default async function EditClinicPage({
 
       <ClinicConfigForm mode="edit" initialClinic={clinicRow} />
 
-      <PrintableQrGenerator
-        slug={clinicRow.slug}
-        businessName={clinicRow.name}
-        city={clinicRow.city}
-        logoUrl={clinicRow.logo_url}
-        appUrl={
-          process.env.NEXT_PUBLIC_APP_URL ||
-          process.env.URL ||
-          "http://localhost:3000"
-        }
-      />
+      {clinicRow.specialty === "cafe" && (
+        <PrintableQrGenerator
+          slug={clinicRow.slug}
+          businessName={clinicRow.name}
+          city={clinicRow.city}
+          logoUrl={clinicRow.logo_url}
+          appUrl={
+            process.env.NEXT_PUBLIC_APP_URL ||
+            process.env.URL ||
+            "http://localhost:3000"
+          }
+        />
+      )}
     </div>
   );
 }

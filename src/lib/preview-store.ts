@@ -39,7 +39,7 @@ function createSeedState(): PreviewStoreState {
     {
       id: PREVIEW_CLINIC_ID,
       clerk_org_id: PREVIEW_ORG_ID,
-      slug: "smilecare-dental-bhopal",
+      slug: null,
       name: "SmileCare Dental Bhopal",
       specialty: "dental",
       city: "Bhopal",
@@ -64,7 +64,7 @@ function createSeedState(): PreviewStoreState {
     {
       id: PREVIEW_VET_CLINIC_ID,
       clerk_org_id: "org_preview_paws_bhopal",
-      slug: "paws-care-vet-bhopal",
+      slug: null,
       name: "Paws & Care Vet Clinic",
       specialty: "vet",
       city: "Bhopal",
@@ -89,7 +89,7 @@ function createSeedState(): PreviewStoreState {
     {
       id: PREVIEW_PHYSIO_CLINIC_ID,
       clerk_org_id: "org_preview_flexfit_indore",
-      slug: "flexfit-physio-indore",
+      slug: null,
       name: "FlexFit Physio Center",
       specialty: "physio",
       city: "Indore",

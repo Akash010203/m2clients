@@ -45,8 +45,8 @@ export default async function NewClinicPage({
         <p className="text-xs text-slate-600">
           Link a Clerk Organization ID to create an isolated tenant with{" "}
           {niche.reviewOnly
-            ? "static QR reviews & instant manager alerts."
-            : "presets, consent/waiver PDFs, recalls, and QR reviews."}
+            ? "static table QR reviews & instant manager WhatsApp alerts (no desk entry)."
+            : "desk number entry, automated 2-hr Google review link, recalls, and consent/waiver PDFs."}
         </p>
       </LiquidGlass>
       <ClinicConfigForm mode="create" defaultSpecialty={defaultSpecialty} />

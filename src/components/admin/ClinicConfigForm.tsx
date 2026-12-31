@@ -101,7 +101,11 @@ export function ClinicConfigForm({
 
     const payload = {
       ...(mode === "create" ? { clerk_org_id: clerkOrgId.trim() } : {}),
-      slug: slug.trim().toLowerCase() || null,
+      ...(specialty === "cafe"
+        ? { slug: slug.trim().toLowerCase() || null }
+        : mode === "create"
+          ? { slug: null }
+          : {}),
       name: name.trim(),
       specialty,
       city: city.trim(),
@@ -253,25 +257,27 @@ export function ClinicConfigForm({
             </select>
           </div>
 
-          <div>
-            <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span>Public QR Review Slug (/r/[slug])</span>
-              <button
-                type="button"
-                onClick={() => setSlug(slugifyBusinessName(name))}
-                className="font-bold text-sky-700 hover:underline"
-              >
-                Auto-generate
-              </button>
-            </label>
-            <input
-              type="text"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value.toLowerCase())}
-              placeholder="e.g., brew-house-bhopal"
-              className={`${inputCls} font-mono`}
-            />
-          </div>
+          {specialty === "cafe" && (
+            <div>
+              <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
+                <span>Public Table QR Slug (/r/[slug]) — Cafes Only</span>
+                <button
+                  type="button"
+                  onClick={() => setSlug(slugifyBusinessName(name))}
+                  className="font-bold text-sky-700 hover:underline"
+                >
+                  Auto-generate
+                </button>
+              </label>
+              <input
+                type="text"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                placeholder="e.g., brew-house-bhopal"
+                className={`${inputCls} font-mono`}
+              />
+            </div>
+          )}
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">

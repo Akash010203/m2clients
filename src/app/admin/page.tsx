@@ -174,9 +174,11 @@ export default async function AdminDashboardPage() {
                   </div>
                   <p className="mt-0.5 text-xs text-slate-600">
                     {clinic.doctor_name} • {clinic.city} •{" "}
-                    {clinic.whatsapp_mode === "fast2sms"
-                      ? "Fast2SMS Auto"
-                      : "Manual wa.me"}
+                    {clinic.specialty === "cafe"
+                      ? "Table QR Only"
+                      : clinic.whatsapp_mode === "fast2sms"
+                        ? "Fast2SMS Auto • 2-hr Review"
+                        : "Manual wa.me • 2-hr Review"}
                   </p>
                 </div>
 

@@ -53,7 +53,9 @@ export async function GET(
 
   if (usePreviewDataStore()) {
     const store = getPreviewStore();
-    const business = store.clinics.find((c) => c.slug === slug && c.is_active);
+    const business = store.clinics.find(
+      (c) => c.slug === slug && c.is_active && c.specialty === "cafe"
+    );
     if (!business) {
       return NextResponse.json(
         { error: "Business not found" },
@@ -74,6 +76,7 @@ export async function GET(
     .from("clinics")
     .select("id, name, logo_url, specialty, city, google_review_url, is_active")
     .eq("slug", slug)
+    .eq("specialty", "cafe")
     .eq("is_active", true)
     .maybeSingle();
 
@@ -124,7 +127,9 @@ export async function POST(
 
   if (usePreviewDataStore()) {
     const store = getPreviewStore();
-    const business = store.clinics.find((c) => c.slug === slug && c.is_active);
+    const business = store.clinics.find(
+      (c) => c.slug === slug && c.is_active && c.specialty === "cafe"
+    );
     if (!business) {
       return NextResponse.json(
         { error: "Business not found" },
@@ -182,6 +187,7 @@ export async function POST(
     .from("clinics")
     .select("*")
     .eq("slug", slug)
+    .eq("specialty", "cafe")
     .eq("is_active", true)
     .maybeSingle();
 
