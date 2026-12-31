@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    font-family: "Noto Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 52%, #edf4ff 100%);
+    color: #0f172a;
+    overflow-x: hidden;
+  }
+
+  /* Ensure touch targets feel responsive on clinic reception tablets/phones */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
+/* =====================================================================
+   Animated Luminous Pure-White Refractive Backdrop
+   Slow-drifting orbs + subtle diagonal light bands behind every glass rim
+   ===================================================================== */
+@keyframes liquidDriftA {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(2%, 12%, 0) scale(0.96);
+  }
+}
+
+@keyframes liquidDriftB {
+  0% {
+    transform: translate3d(4%, 2%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-9%, 8%, 0) scale(0.94);
+  }
+  100% {
+    transform: translate3d(-3%, -6%, 0) scale(1.1);
+  }
+}
+
+@keyframes liquidDriftC {
+  0% {
+    transform: translate3d(0%, 4%, 0) scale(0.95);
+  }
+  50% {
+    transform: translate3d(7%, -7%, 0) scale(1.14);
+  }
+  100% {
+    transform: translate3d(-6%, -2%, 0) scale(1.02);
+  }
+}
+
+@keyframes liquidBandShift {
+  0% {
+    transform: translate3d(-3%, 0%, 0) rotate(-14deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) rotate(-12deg);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-1%, 2%, 0) rotate(-15deg);
+    opacity: 0.78;
+  }
+}
+
+.liquid-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 48%, #edf4ff 100%);
+}
+
+.liquid-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(54px);
+  will-change: transform;
+}
+
+.liquid-orb-sky {
+  top: -12%;
+  left: -10%;
+  width: min(64vw, 580px);
+  height: min(64vw, 580px);
+  background: radial-gradient(
+    circle,
+    rgba(14, 165, 233, 0.48) 0%,
+    rgba(56, 189, 248, 0.2) 44%,
+    transparent 74%
+  );
+  animation: liquidDriftA 15s ease-in-out infinite alternate;
+}
+
+.liquid-orb-indigo {
+  top: 2%;
+  right: -10%;
+  width: min(58vw, 540px);
+  height: min(58vw, 540px);
+  background: radial-gradient(
+    circle,
+    rgba(99, 102, 241, 0.34) 0%,
+    rgba(165, 180, 252, 0.16) 46%,
+    transparent 74%
+  );
+  animation: liquidDriftB 18s ease-in-out infinite alternate;
+}
+
+.liquid-orb-cyan {
+  bottom: -14%;
+  left: 6%;
+  width: min(60vw, 560px);
+  height: min(60vw, 560px);
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.42) 0%,
+    rgba(103, 232, 249, 0.16) 48%,
+    transparent 76%
+  );
+  animation: liquidDriftC 14s ease-in-out infinite alternate;
+}
+
+.liquid-orb-silver {
+  bottom: 10%;
+  right: -6%;
+  width: min(52vw, 480px);
+  height: min(52vw, 480px);
+  background: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.3) 0%,
+    rgba(226, 232, 240, 0.3) 46%,
+    transparent 76%
+  );
+  animation: liquidDriftA 19s ease-in-out infinite alternate-reverse;
+}
+
+.liquid-bands {
+  position: absolute;
+  inset: -25%;
+  background: repeating-linear-gradient(
+    166deg,
+    transparent 0 34px,
+    rgba(14, 165, 233, 0.09) 34px 39px,
+    transparent 39px 80px,
+    rgba(99, 102, 241, 0.075) 80px 83px
+  );
+  will-change: transform, opacity;
+  animation: liquidBandShift 16s ease-in-out infinite alternate;
+}
+
+/* =====================================================================
+   Crystal-Clear Pure-White Apple Liquid Glass + Prismatic Specular Rim
+   ===================================================================== */
+.glass,
+.apple-glass,
+.glass-nav,
+.glass-header,
+.glass-sub,
+.glass-bottom {
+  position: relative;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px) saturate(1.85);
+  -webkit-backdrop-filter: blur(14px) saturate(1.85);
+  box-shadow:
+    0 20px 44px rgba(15, 23, 42, 0.12),
+    0 2px 10px rgba(15, 23, 42, 0.05);
+  transition:
+    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease;
+}
+
+.glass::before,
+.apple-glass::before,
+.glass-nav::before,
+.glass-header::before,
+.glass-sub::before,
+.glass-bottom::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 2px 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset -2px -2px 1.5px rgba(255, 255, 255, 0.72),
+    inset 0 0 24px rgba(255, 255, 255, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.88);
+}
+
+.glass-interactive {
+  will-change: scale;
+}
+
+.glass-interactive:hover {
+  scale: 1.03;
+  box-shadow:
+    0 26px 56px rgba(15, 23, 42, 0.13),
+    0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.glass-interactive:active {
+  scale: 0.97;
+}
+
+.glass-pill {
+  position: relative;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(14px) saturate(1.7);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset -1.5px -1.5px 1px rgba(255, 255, 255, 0.6),
+    0 6px 18px rgba(15, 23, 42, 0.08);
+  transition:
+    scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.glass-pill:hover {
+  scale: 1.04;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.glass-pill:active {
+  scale: 0.96;
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 1px 1px 2px rgba(15, 23, 42, 0.04),
+    0 1px 2px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(14, 165, 233, 0.7);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+  outline: none;
+}
+
+.glass-shimmer {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.34) 25%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.34) 75%
+  );
+  background-size: 220% 100%;
+  animation: glassShimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes glassShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Keep form/content children above any pseudo element styling context */
+.glass > :not(svg) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-orb,
+  .liquid-bands,
+  .glass-shimmer {
+    animation: none;
+  }
+
+  .glass,
+  .apple-glass,
+  .glass-nav,
+  .glass-header,
+  .glass-sub,
+  .glass-bottom,
+  .glass-pill {
+    transition: none;
+  }
+}

@@ -1,0 +1,555 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
+import type { ClinicRow, Specialty, WhatsAppMode } from "@/lib/types";
+import { CloudinaryLogoUploader } from "@/components/admin/CloudinaryLogoUploader";
+import LiquidGlass from "@/components/ui/LiquidGlass";
+
+interface ClinicConfigFormProps {
+  mode: "create" | "edit";
+  initialClinic?: ClinicRow;
+}
+
+export function ClinicConfigForm({
+  mode,
+  initialClinic,
+}: ClinicConfigFormProps) {
+  const router = useRouter();
+
+  const [clerkOrgId, setClerkOrgId] = useState(
+    initialClinic?.clerk_org_id ?? ""
+  );
+  const [name, setName] = useState(initialClinic?.name ?? "");
+  const [specialty, setSpecialty] = useState<Specialty>(
+    initialClinic?.specialty ?? "dental"
+  );
+  const [city, setCity] = useState(initialClinic?.city ?? "Bhopal");
+  const [logoUrl, setLogoUrl] = useState(initialClinic?.logo_url ?? "");
+  const [doctorName, setDoctorName] = useState(
+    initialClinic?.doctor_name ?? ""
+  );
+  const [doctorWhatsapp, setDoctorWhatsapp] = useState(
+    initialClinic?.doctor_whatsapp ?? ""
+  );
+  const [googleReviewUrl, setGoogleReviewUrl] = useState(
+    initialClinic?.google_review_url ?? ""
+  );
+  const [timings, setTimings] = useState(
+    initialClinic?.clinic_timings_text ?? ""
+  );
+  const [address, setAddress] = useState(
+    initialClinic?.clinic_address_text ?? ""
+  );
+  const [whatsappMode, setWhatsappMode] = useState<WhatsAppMode>(
+    initialClinic?.whatsapp_mode ?? "manual_link"
+  );
+  const [aiAutoReply, setAiAutoReply] = useState(
+    initialClinic?.ai_auto_reply_enabled ?? false
+  );
+  const [phoneNumberId, setPhoneNumberId] = useState(
+    initialClinic?.fast2sms_phone_number_id ?? ""
+  );
+  const [tplRecallId, setTplRecallId] = useState(
+    initialClinic?.tpl_recall_id ?? ""
+  );
+  const [tplFeedbackId, setTplFeedbackId] = useState(
+    initialClinic?.tpl_feedback_id ?? ""
+  );
+  const [tplConsentId, setTplConsentId] = useState(
+    initialClinic?.tpl_consent_id ?? ""
+  );
+  const [tplDoctorAlertId, setTplDoctorAlertId] = useState(
+    initialClinic?.tpl_doctor_alert_id ?? ""
+  );
+  const [tplWeeklyDigestId, setTplWeeklyDigestId] = useState(
+    initialClinic?.tpl_weekly_digest_id ?? ""
+  );
+  const [monthlyMsgCap, setMonthlyMsgCap] = useState(
+    String(initialClinic?.monthly_msg_cap ?? 1500)
+  );
+  const [isActive, setIsActive] = useState(initialClinic?.is_active ?? true);
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  // Live Fast2SMS Test State
+  const [testPhone, setTestPhone] = useState(
+    initialClinic?.doctor_whatsapp ?? ""
+  );
+  const [testTemplateField, setTestTemplateField] = useState<
+    | "tpl_recall_id"
+    | "tpl_feedback_id"
+    | "tpl_consent_id"
+    | "tpl_doctor_alert_id"
+    | "tpl_weekly_digest_id"
+  >("tpl_recall_id");
+  const [testingWa, setTestingWa] = useState(false);
+  const [testResult, setTestResult] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setSavedMsg(null);
+
+    const payload = {
+      ...(mode === "create" ? { clerk_org_id: clerkOrgId.trim() } : {}),
+      name: name.trim(),
+      specialty,
+      city: city.trim(),
+      logo_url: logoUrl.trim() || null,
+      doctor_name: doctorName.trim(),
+      doctor_whatsapp: doctorWhatsapp.trim(),
+      google_review_url: googleReviewUrl.trim() || null,
+      clinic_timings_text: timings.trim() || null,
+      clinic_address_text: address.trim() || null,
+      whatsapp_mode: whatsappMode,
+      ai_auto_reply_enabled: aiAutoReply,
+      fast2sms_phone_number_id: phoneNumberId.trim() || null,
+      tpl_recall_id: tplRecallId.trim() || null,
+      tpl_feedback_id: tplFeedbackId.trim() || null,
+      tpl_consent_id: tplConsentId.trim() || null,
+      tpl_doctor_alert_id: tplDoctorAlertId.trim() || null,
+      tpl_weekly_digest_id: tplWeeklyDigestId.trim() || null,
+      monthly_msg_cap: Number(monthlyMsgCap) || 1500,
+      is_active: isActive,
+    };
+
+    try {
+      const endpoint =
+        mode === "create"
+          ? "/api/admin/clinics"
+          : `/api/admin/clinics/${initialClinic?.id}`;
+      const res = await fetch(endpoint, {
+        method: mode === "create" ? "POST" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to save clinic.");
+        return;
+      }
+
+      if (mode === "create" && data.clinic?.id) {
+        router.push(`/admin/clinics/${data.clinic.id}`);
+        router.refresh();
+      } else {
+        setSavedMsg("Clinic configuration saved.");
+        router.refresh();
+      }
+    } catch {
+      setError("Network error saving clinic.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleTestWhatsApp() {
+    if (!initialClinic?.id) return;
+    setTestingWa(true);
+    setTestResult(null);
+    try {
+      const res = await fetch(
+        `/api/admin/clinics/${initialClinic.id}/test-whatsapp`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            toPhone: testPhone,
+            templateField: testTemplateField,
+          }),
+        }
+      );
+      const data = await res.json();
+      setTestResult(JSON.stringify(data, null, 2));
+    } catch {
+      setTestResult("Network error running Fast2SMS test.");
+    } finally {
+      setTestingWa(false);
+    }
+  }
+
+  const inputCls =
+    "glass-input min-h-[42px] w-full rounded-2xl px-3.5 text-sm text-slate-900";
+
+  return (
+    <div className="space-y-6">
+      <LiquidGlass
+        radius={34}
+        bezel={30}
+        depth={46}
+        zoom={1.09}
+        fringe={0.18}
+        blur={0.9}
+        className="p-5 sm:p-6"
+      >
+        <form onSubmit={handleSubmit} className="space-y-5">
+        {error && (
+          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            {error}
+          </div>
+        )}
+        {savedMsg && (
+          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            {savedMsg}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Clerk Organization ID (org_...)
+            </label>
+            <input
+              type="text"
+              required
+              disabled={mode === "edit"}
+              value={clerkOrgId}
+              onChange={(e) => setClerkOrgId(e.target.value)}
+              placeholder="org_2abc123..."
+              className={`${inputCls} disabled:bg-slate-100`}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Clinic Name
+            </label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="SmileCare Dental Bhopal"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Specialty
+            </label>
+            <select
+              value={specialty}
+              onChange={(e) => setSpecialty(e.target.value as Specialty)}
+              className={inputCls}
+            >
+              <option value="dental">Dental Clinic</option>
+              <option value="vet">Pet / Veterinary Clinic</option>
+              <option value="physio">Physiotherapy Center</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              City
+            </label>
+            <input
+              type="text"
+              required
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Doctor Name
+            </label>
+            <input
+              type="text"
+              required
+              value={doctorName}
+              onChange={(e) => setDoctorName(e.target.value)}
+              placeholder="Dr. Ananya Verma"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Doctor WhatsApp (10 digits — alerts &amp; weekly digest)
+            </label>
+            <input
+              type="tel"
+              required
+              value={doctorWhatsapp}
+              onChange={(e) => setDoctorWhatsapp(e.target.value)}
+              placeholder="9826012345"
+              className={inputCls}
+            />
+          </div>
+        </div>
+
+        {/* Logo uploader + URL */}
+        <div className="space-y-2 rounded-2xl border border-white/85 bg-white/40 p-4 backdrop-blur-sm">
+          <p className="text-xs font-bold text-slate-700">Clinic Logo</p>
+          <CloudinaryLogoUploader
+            clinicId={initialClinic?.id}
+            currentUrl={logoUrl}
+            onUploaded={setLogoUrl}
+          />
+          <input
+            type="url"
+            value={logoUrl}
+            onChange={(e) => setLogoUrl(e.target.value)}
+            placeholder="https://res.cloudinary.com/..."
+            className={inputCls}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Google Review Direct URL (https://g.page/r/.../review)
+            </label>
+            <input
+              type="url"
+              value={googleReviewUrl}
+              onChange={(e) => setGoogleReviewUrl(e.target.value)}
+              placeholder="https://g.page/r/your-clinic/review"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Clinic Timings (used by Groq FAQ replies)
+            </label>
+            <input
+              type="text"
+              value={timings}
+              onChange={(e) => setTimings(e.target.value)}
+              placeholder="Mon-Sat 10 AM - 8 PM, Sun Closed"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Clinic Address
+            </label>
+            <input
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="E-4 Arera Colony, Bhopal"
+              className={inputCls}
+            />
+          </div>
+        </div>
+
+        {/* Fast2SMS & AI Configuration */}
+        <div className="space-y-4 border-t border-white/75 pt-5">
+          <h2 className="text-sm font-bold text-slate-900">
+            WhatsApp (Fast2SMS) &amp; Quota Configuration
+          </h2>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                WhatsApp Mode
+              </label>
+              <select
+                value={whatsappMode}
+                onChange={(e) =>
+                  setWhatsappMode(e.target.value as WhatsAppMode)
+                }
+                className={inputCls}
+              >
+                <option value="manual_link">₹0 Manual wa.me Mode</option>
+                <option value="fast2sms">Automated Fast2SMS WABA</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Monthly Msg Cap
+              </label>
+              <input
+                type="number"
+                min={50}
+                max={50000}
+                value={monthlyMsgCap}
+                onChange={(e) => setMonthlyMsgCap(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Fast2SMS Phone Number ID
+              </label>
+              <input
+                type="text"
+                value={phoneNumberId}
+                onChange={(e) => setPhoneNumberId(e.target.value)}
+                placeholder="e.g., 123456789012345"
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Recall Template ID
+              </label>
+              <input
+                type="text"
+                value={tplRecallId}
+                onChange={(e) => setTplRecallId(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Feedback Template ID
+              </label>
+              <input
+                type="text"
+                value={tplFeedbackId}
+                onChange={(e) => setTplFeedbackId(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Consent Template ID
+              </label>
+              <input
+                type="text"
+                value={tplConsentId}
+                onChange={(e) => setTplConsentId(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Doctor Alert Template ID
+              </label>
+              <input
+                type="text"
+                value={tplDoctorAlertId}
+                onChange={(e) => setTplDoctorAlertId(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Weekly Digest Template ID
+              </label>
+              <input
+                type="text"
+                value={tplWeeklyDigestId}
+                onChange={(e) => setTplWeeklyDigestId(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-6 pt-1">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+              <input
+                type="checkbox"
+                checked={aiAutoReply}
+                onChange={(e) => setAiAutoReply(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-teal-700"
+              />
+              Enable Groq 24-hr Hinglish Auto-Reply
+            </label>
+
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+              <input
+                type="checkbox"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-teal-700"
+              />
+              Clinic Active
+            </label>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {mode === "create" ? "Create Clinic" : "Save Changes"}
+        </button>
+        </form>
+      </LiquidGlass>
+
+      {/* Live Fast2SMS Test Utility (Edit mode only) */}
+      {mode === "edit" && initialClinic && (
+        <LiquidGlass
+          radius={32}
+          bezel={26}
+          depth={44}
+          zoom={1.09}
+          fringe={0.18}
+          blur={0.9}
+          className="space-y-3 p-5 sm:p-6"
+        >
+          <h2 className="text-sm font-bold text-slate-900">
+            Live Fast2SMS Onboarding Verification
+          </h2>
+          <p className="text-xs text-slate-600">
+            Save your Phone Number ID and Recall Template ID above first, then
+            send a live test message to verify Fast2SMS delivery.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <select
+              value={testTemplateField}
+              onChange={(e) =>
+                setTestTemplateField(
+                  e.target.value as typeof testTemplateField
+                )
+              }
+              className={inputCls}
+            >
+              <option value="tpl_recall_id">Recall Template</option>
+              <option value="tpl_feedback_id">Feedback Template</option>
+              <option value="tpl_consent_id">Consent Template</option>
+              <option value="tpl_doctor_alert_id">Doctor Alert Template</option>
+              <option value="tpl_weekly_digest_id">Weekly Digest Template</option>
+            </select>
+            <input
+              type="tel"
+              value={testPhone}
+              onChange={(e) => setTestPhone(e.target.value)}
+              placeholder="10-digit test mobile"
+              className={inputCls}
+            />
+            <button
+              type="button"
+              disabled={testingWa}
+              onClick={() => void handleTestWhatsApp()}
+              className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full bg-slate-900/90 px-5 text-xs font-bold text-white shadow-md transition hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60"
+            >
+              {testingWa ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              Send Live Test
+            </button>
+          </div>
+          {testResult && (
+            <pre className="overflow-x-auto rounded-2xl bg-slate-900/90 p-3 text-xs text-emerald-300 backdrop-blur-md">
+              {testResult}
+            </pre>
+          )}
+        </LiquidGlass>
+      )}
+    </div>
+  );
+}
