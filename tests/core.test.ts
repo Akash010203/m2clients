@@ -451,4 +451,38 @@ test("Multi-niche presets (gym, salon, cafe), niche labels, slugs, and static QR
     }).success,
     true
   );
+
+  // Cafes MUST supply slug, google_review_url, and doctor_whatsapp
+  const cafeMissing = clinicConfigSchema.safeParse({
+    clerk_org_id: "org_brew_bhopal",
+    name: "Brew House Cafe",
+    specialty: "cafe",
+    city: "Bhopal",
+    doctor_name: "Kabir Malhotra",
+    doctor_whatsapp: "9826044444",
+  });
+  assert.equal(cafeMissing.success, false);
+
+  const cafeMissingGoogle = clinicConfigSchema.safeParse({
+    clerk_org_id: "org_brew_bhopal",
+    slug: "brew-house-bhopal",
+    name: "Brew House Cafe",
+    specialty: "cafe",
+    city: "Bhopal",
+    doctor_name: "Kabir Malhotra",
+    doctor_whatsapp: "9826044444",
+  });
+  assert.equal(cafeMissingGoogle.success, false);
+
+  const cafeValid = clinicConfigSchema.safeParse({
+    clerk_org_id: "org_brew_bhopal",
+    slug: "brew-house-bhopal",
+    name: "Brew House Cafe",
+    specialty: "cafe",
+    city: "Bhopal",
+    doctor_name: "Kabir Malhotra",
+    doctor_whatsapp: "9826044444",
+    google_review_url: "https://g.page/r/brew-house-bhopal/review",
+  });
+  assert.equal(cafeValid.success, true);
 });

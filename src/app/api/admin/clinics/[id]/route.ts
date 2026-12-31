@@ -97,11 +97,68 @@ export async function PATCH(
           { status: 404 }
         );
       }
+      const nextSpecialty = (updates.specialty as string | undefined) ?? clinic.specialty;
+      const nextSlug = "slug" in updates ? updates.slug : clinic.slug;
+      const nextGoogleUrl =
+        "google_review_url" in updates
+          ? updates.google_review_url
+          : clinic.google_review_url;
+      const nextWhatsapp =
+        "doctor_whatsapp" in updates
+          ? updates.doctor_whatsapp
+          : clinic.doctor_whatsapp;
+      if (
+        nextSpecialty === "cafe" &&
+        (!nextSlug || !nextGoogleUrl || !nextWhatsapp)
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "For cafes, Owner/Manager WhatsApp, Google Review URL, and Public Table QR Slug are compulsory.",
+          },
+          { status: 400 }
+        );
+      }
       Object.assign(clinic, updates);
       return NextResponse.json({ clinic });
     }
 
     const admin = getSupabaseAdmin();
+    const { data: existing } = await admin
+      .from("clinics")
+      .select("specialty, slug, google_review_url, doctor_whatsapp")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!existing) {
+      return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
+    }
+
+    const nextSpecialty =
+      (updates.specialty as string | undefined) ?? existing.specialty;
+    const nextSlug = "slug" in updates ? updates.slug : existing.slug;
+    const nextGoogleUrl =
+      "google_review_url" in updates
+        ? updates.google_review_url
+        : existing.google_review_url;
+    const nextWhatsapp =
+      "doctor_whatsapp" in updates
+        ? updates.doctor_whatsapp
+        : existing.doctor_whatsapp;
+
+    if (
+      nextSpecialty === "cafe" &&
+      (!nextSlug || !nextGoogleUrl || !nextWhatsapp)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "For cafes, Owner/Manager WhatsApp, Google Review URL, and Public Table QR Slug are compulsory.",
+        },
+        { status: 400 }
+      );
+    }
+
     const { data: updated, error } = await admin
       .from("clinics")
       .update(updates)

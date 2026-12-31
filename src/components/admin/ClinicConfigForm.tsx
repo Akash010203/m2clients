@@ -139,7 +139,13 @@ export function ClinicConfigForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Failed to save clinic.");
+        const fieldErrors = data.details?.fieldErrors as
+          | Record<string, string[] | undefined>
+          | undefined;
+        const firstFieldErr = fieldErrors
+          ? Object.values(fieldErrors).flat().find(Boolean)
+          : null;
+        setError(firstFieldErr || data.error || "Failed to save business.");
         return;
       }
 
@@ -260,7 +266,10 @@ export function ClinicConfigForm({
           {specialty === "cafe" && (
             <div>
               <label className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-700">
-                <span>Public Table QR Slug (/r/[slug]) — Cafes Only</span>
+                <span>
+                  Public Table QR Slug (/r/[slug]){" "}
+                  <span className="text-red-600">*</span>
+                </span>
                 <button
                   type="button"
                   onClick={() => setSlug(slugifyBusinessName(name))}
@@ -271,6 +280,7 @@ export function ClinicConfigForm({
               </label>
               <input
                 type="text"
+                required
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase())}
                 placeholder="e.g., brew-house-bhopal"
@@ -294,21 +304,32 @@ export function ClinicConfigForm({
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Doctor Name
+              {specialty === "cafe" ? "Owner / Manager Name" : "Doctor Name"}
             </label>
             <input
               type="text"
               required
               value={doctorName}
               onChange={(e) => setDoctorName(e.target.value)}
-              placeholder="Dr. Ananya Verma"
+              placeholder={
+                specialty === "cafe"
+                  ? "e.g., Kabir Malhotra"
+                  : "Dr. Ananya Verma"
+              }
               className={inputCls}
             />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Doctor WhatsApp (10 digits — alerts &amp; weekly digest)
+              {specialty === "cafe" ? (
+                <>
+                  Owner / Manager WhatsApp (10 digits — alerts &amp; digest){" "}
+                  <span className="text-red-600">*</span>
+                </>
+              ) : (
+                "Doctor WhatsApp (10 digits — alerts & weekly digest)"
+              )}
             </label>
             <input
               type="tel"
@@ -341,15 +362,23 @@ export function ClinicConfigForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Google Review Direct URL (https://g.page/r/.../review)
+              Google Review Direct URL (https://g.page/r/.../review){" "}
+              {specialty === "cafe" && <span className="text-red-600">*</span>}
             </label>
             <input
               type="url"
+              required={specialty === "cafe"}
               value={googleReviewUrl}
               onChange={(e) => setGoogleReviewUrl(e.target.value)}
-              placeholder="https://g.page/r/your-clinic/review"
+              placeholder="https://g.page/r/your-business/review"
               className={inputCls}
             />
+            {specialty === "cafe" && (
+              <p className="mt-1 text-[11px] font-medium text-amber-800">
+                Compulsory for cafes: Owner WhatsApp, Google Review URL, and QR
+                Slug are all required so table QR routing and 1–3★ alerts work.
+              </p>
+            )}
           </div>
 
           <div>

@@ -154,14 +154,14 @@ export const staticQrFeedbackSchema = z
     }
   });
 
-export const clinicConfigSchema = z.object({
+const clinicConfigBaseSchema = z.object({
   clerk_org_id: z.string().trim().min(3, "Clerk Organization ID is required").max(128),
   slug: slugSchema.optional().nullable().or(z.literal("")),
   name: z.string().trim().min(2, "Business name is required").max(120),
   specialty: z.enum(["dental", "vet", "physio", "gym", "salon", "cafe"]),
   city: z.string().trim().min(2).max(80).default("Bhopal"),
   logo_url: httpUrlSchema.optional().nullable().or(z.literal("")),
-  doctor_name: z.string().trim().min(2, "Doctor name is required").max(100),
+  doctor_name: z.string().trim().min(2, "Doctor / Manager name is required").max(100),
   doctor_whatsapp: indianPhoneSchema,
   google_review_url: httpUrlSchema.optional().nullable().or(z.literal("")),
   clinic_timings_text: z.string().trim().max(300).optional().nullable(),
@@ -178,7 +178,27 @@ export const clinicConfigSchema = z.object({
   is_active: z.boolean().default(true),
 });
 
-export const clinicPatchSchema = clinicConfigSchema
+export const clinicConfigSchema = clinicConfigBaseSchema.superRefine(
+  (data, ctx) => {
+    if (data.specialty !== "cafe") return;
+    if (!data.slug || !data.slug.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["slug"],
+        message: "Public Table QR Slug is compulsory for cafes",
+      });
+    }
+    if (!data.google_review_url || !data.google_review_url.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["google_review_url"],
+        message: "Google Review URL is compulsory for cafes",
+      });
+    }
+  }
+);
+
+export const clinicPatchSchema = clinicConfigBaseSchema
   .omit({ clerk_org_id: true })
   .partial();
 
