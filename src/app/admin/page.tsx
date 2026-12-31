@@ -71,6 +71,12 @@ export default async function AdminDashboardPage() {
 
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <Link
+              href="/samples"
+              className="glass-pill inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold text-sky-900 sm:flex-none"
+            >
+              Live Samples
+            </Link>
+            <Link
               href="/admin/batch-import"
               className="glass-pill inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold text-slate-800 sm:flex-none"
             >
@@ -182,13 +188,23 @@ export default async function AdminDashboardPage() {
                   </p>
                 </div>
 
-                <Link
-                  href={`/admin/clinics/${clinic.id}`}
-                  className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-slate-800"
-                >
-                  <Settings2 className="h-3.5 w-3.5 text-sky-700" />
-                  Configure
-                </Link>
+                <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                  {clinic.specialty === "gym" && (
+                    <Link
+                      href="/gym"
+                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm"
+                    >
+                      Open Gym OS
+                    </Link>
+                  )}
+                  <Link
+                    href={`/admin/clinics/${clinic.id}`}
+                    className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-slate-800"
+                  >
+                    <Settings2 className="h-3.5 w-3.5 text-sky-700" />
+                    Configure
+                  </Link>
+                </div>
               </div>
 
               <QuotaMeter

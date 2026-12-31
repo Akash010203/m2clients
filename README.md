@@ -38,9 +38,10 @@ npm run build
 ## 2. Supabase + Native Clerk Third-Party Auth Setup (No Deprecated JWT Templates)
 
 1. Create a free Supabase project (Mumbai `ap-south-1` recommended for Bhopal latency).
-2. Run `supabase/migrations/001_initial_schema.sql` and then `supabase/migrations/002_static_qr_and_niches.sql` in the **Supabase SQL Editor**.
+2. Run `supabase/migrations/001_initial_schema.sql`, then `002_static_qr_and_niches.sql`, and (for Gym Management OS) `003_gym_management.sql` in the **Supabase SQL Editor**.
    - `001` creates all 6 core tables, composite indexes, RLS policies using `public.clerk_org_id()`, and the private `consent-pdfs` storage bucket.
    - `002` safely adds `clinics.slug`, expands `clinics.specialty` to `('dental', 'vet', 'physio', 'gym', 'salon', 'cafe')`, and enables walk-in `static_qr` reviews (with 6-hour salted SHA-256 anti-spam `submitter_hash`).
+   - `003` adds 14 additive, RLS-protected Gym OS tables (`gym_services`, `gym_plans`, `gym_members`, `gym_subscriptions`, `gym_invoices`, `gym_invoice_transactions`, `gym_enquiries`, `gym_follow_ups`, `gym_attendances`, `gym_expenses`, `gym_staff`, `gym_staff_attendances`, `gym_staff_leaves`, `gym_settings`) without touching clinic, salon, or cafe tables.
 3. In **Clerk Dashboard → Configure → Organizations**, enable Organizations (1 Organization = 1 Clinic).
 4. In **Clerk Dashboard → Integrations → Supabase**, activate the **Native Supabase Third-Party Auth integration** (adds the `role: "authenticated"` claim and passes `org_id` automatically — do NOT create legacy JWT templates).
 5. In **Supabase Dashboard → Authentication → Third-Party Auth**, add **Clerk** and paste your Clerk Frontend API domain.
@@ -120,5 +121,6 @@ npm run build
 ## 7. Multi-Niche Mode & Local Preview Mode
 
 - **Dental, Vet, Physio, Gym, Salon:** All use the exact same Reception Desk (`/desk`) number entry flow → automated recalls → DPDP consent/waiver PDFs → **automated 2-hour smart 5★ Google review link** (`/f/[token]`), with niche-specific labels (`Patient Name`, `Member Name`, `Customer Name`) and presets.
+- **Gym Management OS (`gym` ONLY, `/gym`):** Full Gymie-inspired management suite strictly scoped to `specialty === "gym"` accounts (accessible via **Open Gym OS** on `/admin` gym cards or `/gym` in preview mode): Dashboard KPIs & cashflow, Services & Plans, Members & Subscriptions (enroll/renew/freeze), Attendance & Inactive Alerts, Enquiries/Leads CRM & 1-click conversion, Invoices & Partial Payments (UPI/Cash/Card/Bank + printable receipt), Expenses Ledger, Staff/Trainer Attendance & Leaves, and Gym Settings.
 - **Cafes & Restaurants (`cafe` ONLY):** Use the zero-entry **Static Table/Counter QR Review System** (`/r/[slug]`), the 1-click **Printable QR Standee Generator**, and the **Cafe Table QR Reviews & Manager Alerts list** inside `/admin/clinics/[id]` (plus `/due` and `/history` if a cafe owner logs in). When creating a cafe's Fast2SMS weekly digest template, phrase the 4 numeric slots as QR Scans, `0`, 4–5★ Google Routes, and 1–3★ Manager Alerts.
 - **Local Preview Mode (Dev Only):** Setting `LOCAL_PREVIEW_NO_AUTH=true` in `.env.local` switches off Clerk login and enables an in-memory demo store (including demo cafe `/r/brew-house-bhopal`). It is hard-disabled whenever `NODE_ENV === "production"`, and must **never** be set on Netlify.

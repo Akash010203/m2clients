@@ -390,6 +390,12 @@ test("Timing-safe secret verification works for Bearer cron headers and webhook 
 });
 
 import { extractIndianContactsFromText } from "../src/lib/import/extract-phones";
+import {
+  calculateInvoiceTotals,
+  gymEnrollMemberSchema,
+  gymExpenseSchema,
+  gymStaffActionSchema,
+} from "../src/lib/gym/validation";
 
 test("Excel/CSV/PDF phone extractor normalizes, deduplicates, and filters invalid numbers", () => {
   const messySheet = [
@@ -485,4 +491,97 @@ test("Multi-niche presets (gym, salon, cafe), niche labels, slugs, and static QR
     google_review_url: "https://g.page/r/brew-house-bhopal/review",
   });
   assert.equal(cafeValid.success, true);
+});
+
+test("Gym OS invoice totals (discount before GST, paid/partial/overdue) and Zod schemas", () => {
+  const paid = calculateInvoiceTotals({
+    subtotal: 2000,
+    discountAmount: 200,
+    gstPercent: 18,
+    initialPayment: 2124,
+    dueDate: "2026-12-31",
+    todayIso: "2026-12-31",
+  });
+  assert.equal(paid.discountAmount, 200);
+  assert.equal(paid.taxAmount, 324); // 18% of 1800
+  assert.equal(paid.totalAmount, 2124);
+  assert.equal(paid.dueAmount, 0);
+  assert.equal(paid.status, "paid");
+
+  const partial = calculateInvoiceTotals({
+    subtotal: 6500,
+    discountAmount: 500,
+    gstPercent: 0,
+    initialPayment: 4000,
+    dueDate: "2027-01-05",
+    todayIso: "2026-12-31",
+  });
+  assert.equal(partial.totalAmount, 6000);
+  assert.equal(partial.paidAmount, 4000);
+  assert.equal(partial.dueAmount, 2000);
+  assert.equal(partial.status, "partial");
+
+  const overdue = calculateInvoiceTotals({
+    subtotal: 1500,
+    discountAmount: 0,
+    gstPercent: 0,
+    initialPayment: 0,
+    dueDate: "2026-12-25",
+    todayIso: "2026-12-31",
+  });
+  assert.equal(overdue.status, "overdue");
+  assert.equal(overdue.dueAmount, 1500);
+
+  // Enroll member validation
+  const enrollOk = gymEnrollMemberSchema.safeParse({
+    name: "Arjun Mehta",
+    phone: "+91 98261 00001",
+    gender: "male",
+    goal: "muscle_gain",
+    plan_id: "51000000-0000-4000-8000-000000000001",
+    discount_amount: 100,
+    initial_payment: 1400,
+    payment_method: "upi",
+  });
+  assert.equal(enrollOk.success, true);
+  if (enrollOk.success) assert.equal(enrollOk.data.phone, "9826100001");
+
+  assert.equal(
+    gymEnrollMemberSchema.safeParse({ name: "X", phone: "12345" }).success,
+    false
+  );
+
+  // Expense validation
+  assert.equal(
+    gymExpenseSchema.safeParse({
+      name: "Gym Rent",
+      category: "Rent",
+      amount: 35000,
+      status: "paid",
+      payment_method: "bank_transfer",
+    }).success,
+    true
+  );
+  assert.equal(
+    gymExpenseSchema.safeParse({ name: "Bad", category: "Rent", amount: -10 }).success,
+    false
+  );
+
+  // Staff discriminated union validation
+  assert.equal(
+    gymStaffActionSchema.safeParse({
+      action: "check_in",
+      staffId: "5a000000-0000-4000-8000-000000000001",
+      status: "present",
+    }).success,
+    true
+  );
+  assert.equal(
+    gymStaffActionSchema.safeParse({
+      action: "decide_leave",
+      leaveId: "5c000000-0000-4000-8000-000000000001",
+      status: "approved",
+    }).success,
+    true
+  );
 });

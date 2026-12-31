@@ -126,15 +126,33 @@ export default async function HomePage() {
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <Link
-                href="/desk"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.03] active:scale-[0.97]"
+                href="/samples"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.03] active:scale-[0.97] sm:col-span-2"
               >
-                Open Reception Desk
+                Live Samples &amp; How It Works
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
+                href="/samples?tab=cafe"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-amber-800"
+              >
+                Cafe Sample + Standee QR
+              </Link>
+              <Link
+                href="/samples?tab=gym"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-blue-800"
+              >
+                Gym OS Sample Walkthrough
+              </Link>
+              <Link
+                href="/desk"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-xs font-bold text-slate-800"
+              >
+                Open Reception Desk
+              </Link>
+              <Link
                 href="/admin"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-slate-900/90 px-4 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 backdrop-blur-md transition hover:scale-[1.03] active:scale-[0.97]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-slate-900/90 px-4 text-xs font-bold text-white shadow-lg shadow-slate-900/20 backdrop-blur-md transition hover:scale-[1.03] active:scale-[0.97]"
               >
                 Open Founder Admin
               </Link>
@@ -173,6 +191,12 @@ export default async function HomePage() {
                 className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-sky-900"
               >
                 Cafe Static QR (/r/slug)
+              </Link>
+              <Link
+                href="/gym"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-blue-800"
+              >
+                Gym Management OS (/gym)
               </Link>
               <a
                 href="/api/health"
