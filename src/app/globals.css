@@ -319,6 +319,16 @@
   z-index: 1;
 }
 
+/* Hide scrollbars cleanly on horizontal pill nav strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liquid-orb,
   .liquid-bands,

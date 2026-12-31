@@ -168,13 +168,13 @@ export default async function AdminDashboardPage() {
               blur={0.9}
               className="flex flex-col justify-between gap-4 p-5"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold text-slate-900">
                       {clinic.name}
                     </h2>
-                    <span className="rounded-full border border-white/85 bg-white/60 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-700">
+                    <span className="shrink-0 rounded-full border border-white/85 bg-white/60 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-700">
                       {clinic.specialty}
                     </span>
                   </div>
@@ -188,11 +188,11 @@ export default async function AdminDashboardPage() {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
                   {clinic.specialty === "gym" && (
                     <Link
                       href="/gym"
-                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
                     >
                       Open Gym OS
                     </Link>
@@ -201,7 +201,7 @@ export default async function AdminDashboardPage() {
                     <>
                       <Link
                         href="/cafe"
-                        className="inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm"
+                        className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm"
                       >
                         Open Cafe
                       </Link>
@@ -210,7 +210,7 @@ export default async function AdminDashboardPage() {
                           href={`/r/${clinic.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-amber-800"
+                          className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-amber-800"
                         >
                           QR Page
                         </a>
@@ -219,7 +219,7 @@ export default async function AdminDashboardPage() {
                   )}
                   <Link
                     href={`/admin/clinics/${clinic.id}`}
-                    className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-slate-800"
+                    className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-slate-800"
                   >
                     <Settings2 className="h-3.5 w-3.5 text-sky-700" />
                     Configure

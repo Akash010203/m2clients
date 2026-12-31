@@ -296,7 +296,7 @@ export default function GymPlansPage() {
               ))}
             </select>
           </label>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="block text-xs font-semibold text-slate-700">
               Days *
               <input

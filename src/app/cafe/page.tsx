@@ -122,7 +122,7 @@ export default async function CafeDashboardPage() {
               </Link>
               {preview && (
                 <span
-                  className="glass-pill rounded-full border-amber-300/80 px-2.5 py-1 text-[11px] font-bold text-amber-800"
+                  className="glass-pill hidden rounded-full border-amber-300/80 px-2.5 py-1 text-[11px] font-bold text-amber-800 sm:inline-flex"
                   style={{ background: "rgba(255, 251, 235, 0.8)" }}
                 >
                   Preview

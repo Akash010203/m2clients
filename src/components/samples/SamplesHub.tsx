@@ -219,12 +219,12 @@ export function SamplesHub({ appUrl, initialTab }: SamplesHubProps) {
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-1.5 rounded-full border border-white/85 bg-white/40 p-1">
+        <div className="mt-5 grid grid-cols-3 gap-1 rounded-full border border-white/85 bg-white/40 p-1">
           {(
             [
-              { key: "overview", label: "How It Works", icon: Sparkles },
-              { key: "cafe", label: "Cafe QR Sample", icon: Coffee },
-              { key: "gym", label: "Gym OS Sample", icon: Dumbbell },
+              { key: "overview", label: "How It Works", shortLabel: "Guide", icon: Sparkles },
+              { key: "cafe", label: "Cafe QR Sample", shortLabel: "Cafe QR", icon: Coffee },
+              { key: "gym", label: "Gym OS Sample", shortLabel: "Gym OS", icon: Dumbbell },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -233,14 +233,15 @@ export function SamplesHub({ appUrl, initialTab }: SamplesHubProps) {
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-xs font-bold transition sm:text-sm ${
+                className={`inline-flex min-h-[42px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 text-[11px] font-bold transition sm:gap-1.5 sm:text-sm ${
                   tab === item.key
                     ? "bg-gradient-to-b from-sky-500 to-blue-600 text-white shadow-md shadow-blue-500/25"
                     : "text-slate-700 hover:bg-white/50"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="sm:hidden">{item.shortLabel}</span>
+                <span className="hidden sm:inline">{item.label}</span>
               </button>
             );
           })}

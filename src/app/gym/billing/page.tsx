@@ -493,7 +493,7 @@ export default function GymBillingPage() {
               placeholder="e.g. Whey Protein, Day Pass, Locker Fee, PT Session"
             />
           </label>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="block text-xs font-semibold text-slate-700">
               Subtotal (₹) *
               <input
