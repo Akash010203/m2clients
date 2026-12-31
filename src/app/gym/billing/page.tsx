@@ -20,6 +20,7 @@ interface EnrichedInvoice {
   due_date: string | null;
   subtotal: number;
   discount_amount: number;
+  discount_note: string | null;
   tax_amount: number;
   total_amount: number;
   paid_amount: number;
@@ -58,7 +59,11 @@ export default function GymBillingPage() {
   const [payRef, setPayRef] = useState("");
 
   const [newOpen, setNewOpen] = useState(false);
+  const [invMode, setInvMode] = useState<"existing" | "manual">("manual");
   const [invMemberId, setInvMemberId] = useState("");
+  const [manualName, setManualName] = useState("");
+  const [manualPhone, setManualPhone] = useState("");
+  const [invNote, setInvNote] = useState("");
   const [invSubtotal, setInvSubtotal] = useState("");
   const [invDiscount, setInvDiscount] = useState("0");
   const [invPaid, setInvPaid] = useState("0");
@@ -121,21 +126,39 @@ export default function GymBillingPage() {
     setSaving(true);
     setMsg(null);
     try {
+      const payload =
+        invMode === "manual"
+          ? {
+              customer_name: manualName.trim(),
+              customer_phone: manualPhone.trim(),
+              discount_note: invNote.trim() || null,
+              subtotal: Number(invSubtotal),
+              discount_amount: Number(invDiscount) || 0,
+              initial_payment: Number(invPaid) || 0,
+              due_date: invDueDate,
+              payment_method: invMethod,
+            }
+          : {
+              memberId: invMemberId,
+              discount_note: invNote.trim() || null,
+              subtotal: Number(invSubtotal),
+              discount_amount: Number(invDiscount) || 0,
+              initial_payment: Number(invPaid) || 0,
+              due_date: invDueDate,
+              payment_method: invMethod,
+            };
+
       const res = await fetch("/api/gym/invoices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          memberId: invMemberId,
-          subtotal: Number(invSubtotal),
-          discount_amount: Number(invDiscount) || 0,
-          initial_payment: Number(invPaid) || 0,
-          due_date: invDueDate,
-          payment_method: invMethod,
-        }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to create invoice");
       setNewOpen(false);
+      setManualName("");
+      setManualPhone("");
+      setInvNote("");
       setInvSubtotal("");
       setInvDiscount("0");
       setInvPaid("0");
@@ -262,6 +285,11 @@ export default function GymBillingPage() {
                     <p className="text-xs text-slate-600">
                       {inv.memberName} ({inv.memberCode}) • {formatDateIndian(inv.issue_date)}
                     </p>
+                    {inv.discount_note && (
+                      <p className="mt-0.5 text-[11px] font-medium text-sky-800">
+                        {inv.discount_note}
+                      </p>
+                    )}
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${statusStyle}`}>
                     {inv.status}
@@ -385,23 +413,85 @@ export default function GymBillingPage() {
         open={newOpen}
         onClose={() => setNewOpen(false)}
         title="Create Manual Invoice"
-        subtitle="For supplements, locker fee, PT top-up, or custom charges"
+        subtitle="Type a new customer name & phone directly, or pick an existing member"
       >
         <form onSubmit={createManualInvoice} className="space-y-3">
-          <label className="block text-xs font-semibold text-slate-700">
-            Member *
-            <select
-              required
-              value={invMemberId}
-              onChange={(e) => setInvMemberId(e.target.value)}
-              className="glass-input mt-1 min-h-[44px] w-full rounded-2xl px-3 text-sm"
+          <div className="grid grid-cols-2 gap-1.5 rounded-full border border-white/85 bg-white/50 p-1">
+            <button
+              type="button"
+              onClick={() => setInvMode("manual")}
+              className={`min-h-[38px] rounded-full text-xs font-bold transition ${
+                invMode === "manual"
+                  ? "bg-gradient-to-b from-sky-500 to-blue-600 text-white shadow-sm"
+                  : "text-slate-700"
+              }`}
             >
-              {(data?.members ?? []).map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.member_code})
-                </option>
-              ))}
-            </select>
+              Type Manually
+            </button>
+            <button
+              type="button"
+              onClick={() => setInvMode("existing")}
+              className={`min-h-[38px] rounded-full text-xs font-bold transition ${
+                invMode === "existing"
+                  ? "bg-gradient-to-b from-sky-500 to-blue-600 text-white shadow-sm"
+                  : "text-slate-700"
+              }`}
+            >
+              Select Existing
+            </button>
+          </div>
+
+          {invMode === "manual" ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="block text-xs font-semibold text-slate-700">
+                Name *
+                <input
+                  required
+                  value={manualName}
+                  onChange={(e) => setManualName(e.target.value)}
+                  className="glass-input mt-1 min-h-[44px] w-full rounded-2xl px-3 text-sm"
+                  placeholder="Type customer / member name"
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-700">
+                Mobile Number *
+                <input
+                  required
+                  type="tel"
+                  inputMode="numeric"
+                  value={manualPhone}
+                  onChange={(e) => setManualPhone(e.target.value)}
+                  className="glass-input mt-1 min-h-[44px] w-full rounded-2xl px-3 text-sm"
+                  placeholder="98260xxxxx"
+                />
+              </label>
+            </div>
+          ) : (
+            <label className="block text-xs font-semibold text-slate-700">
+              Member *
+              <select
+                required
+                value={invMemberId}
+                onChange={(e) => setInvMemberId(e.target.value)}
+                className="glass-input mt-1 min-h-[44px] w-full rounded-2xl px-3 text-sm"
+              >
+                {(data?.members ?? []).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.member_code})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <label className="block text-xs font-semibold text-slate-700">
+            Item / Description (optional)
+            <input
+              value={invNote}
+              onChange={(e) => setInvNote(e.target.value)}
+              className="glass-input mt-1 min-h-[44px] w-full rounded-2xl px-3 text-sm"
+              placeholder="e.g. Whey Protein, Day Pass, Locker Fee, PT Session"
+            />
           </label>
           <div className="grid grid-cols-3 gap-2.5">
             <label className="block text-xs font-semibold text-slate-700">

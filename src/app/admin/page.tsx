@@ -197,6 +197,26 @@ export default async function AdminDashboardPage() {
                       Open Gym OS
                     </Link>
                   )}
+                  {clinic.specialty === "cafe" && (
+                    <>
+                      <Link
+                        href="/cafe"
+                        className="inline-flex items-center gap-1 rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm"
+                      >
+                        Open Cafe
+                      </Link>
+                      {clinic.slug && (
+                        <a
+                          href={`/r/${clinic.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-amber-800"
+                        >
+                          QR Page
+                        </a>
+                      )}
+                    </>
+                  )}
                   <Link
                     href={`/admin/clinics/${clinic.id}`}
                     className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-slate-800"

@@ -394,6 +394,7 @@ import {
   calculateInvoiceTotals,
   gymEnrollMemberSchema,
   gymExpenseSchema,
+  gymManualInvoiceSchema,
   gymStaffActionSchema,
 } from "../src/lib/gym/validation";
 
@@ -583,5 +584,23 @@ test("Gym OS invoice totals (discount before GST, paid/partial/overdue) and Zod 
       status: "approved",
     }).success,
     true
+  );
+
+  // Manual typed invoice validation (without selecting dropdown memberId)
+  const manualInvOk = gymManualInvoiceSchema.safeParse({
+    customer_name: "Walk-in Rahul",
+    customer_phone: "+91 98265 11223",
+    discount_note: "Whey Protein 1kg",
+    subtotal: 2400,
+    discount_amount: 100,
+    initial_payment: 2300,
+    payment_method: "upi",
+  });
+  assert.equal(manualInvOk.success, true);
+  if (manualInvOk.success) assert.equal(manualInvOk.data.customer_phone, "9826511223");
+
+  assert.equal(
+    gymManualInvoiceSchema.safeParse({ subtotal: 500 }).success,
+    false
   );
 });

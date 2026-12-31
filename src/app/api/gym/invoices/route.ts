@@ -6,6 +6,7 @@ import { requireGymContext } from "@/lib/gym/auth";
 import {
   buildGymDueWaUrl,
   formatInvoiceNumber,
+  formatMemberCode,
   parseMaxSeqFromCodes,
 } from "@/lib/gym/helpers";
 import { getGymPreviewStore } from "@/lib/gym/preview-store";
@@ -156,11 +157,51 @@ export async function POST(req: Request) {
 
     if (usePreviewClientStore()) {
       const store = getGymPreviewStore();
-      const member = store.members.find(
-        (m) => m.id === input.memberId && m.clinic_id === gym.id
-      );
+      let member: GymMemberRow | undefined;
+
+      if (input.memberId) {
+        member = store.members.find(
+          (m) => m.id === input.memberId && m.clinic_id === gym.id
+        );
+        if (!member) {
+          return NextResponse.json({ error: "Member not found" }, { status: 404 });
+        }
+      } else if (input.customer_name && input.customer_phone) {
+        member = store.members.find(
+          (m) => m.clinic_id === gym.id && m.phone === input.customer_phone
+        );
+        if (!member) {
+          store.memberSeq += 1;
+          member = {
+            id: crypto.randomUUID(),
+            clinic_id: gym.id,
+            patient_id: null,
+            member_code: formatMemberCode(store.memberSeq),
+            name: input.customer_name,
+            phone: input.customer_phone,
+            email: null,
+            emergency_contact: null,
+            health_issue: null,
+            gender: null,
+            dob: null,
+            address: null,
+            city: gym.city,
+            goal: "walk_in_bill",
+            source: "manual_invoice",
+            status: "active",
+            photo_url: null,
+            joined_on: today,
+            created_at: nowIso,
+          };
+          store.members.unshift(member);
+        }
+      }
+
       if (!member) {
-        return NextResponse.json({ error: "Member not found" }, { status: 404 });
+        return NextResponse.json(
+          { error: "Select an existing member or enter Name & Phone" },
+          { status: 400 }
+        );
       }
 
       const totals = calculateInvoiceTotals({
@@ -215,6 +256,57 @@ export async function POST(req: Request) {
     }
 
     const supabase = await createServerSupabaseClient();
+    let resolvedMemberId = input.memberId ?? null;
+
+    if (!resolvedMemberId && input.customer_name && input.customer_phone) {
+      const { data: existingByPhone } = await supabase
+        .from("gym_members")
+        .select("id")
+        .eq("clinic_id", gym.id)
+        .eq("phone", input.customer_phone)
+        .maybeSingle();
+
+      if (existingByPhone?.id) {
+        resolvedMemberId = existingByPhone.id;
+      } else {
+        const { data: codeRows } = await supabase
+          .from("gym_members")
+          .select("member_code")
+          .eq("clinic_id", gym.id);
+        const nextMemberSeq =
+          parseMaxSeqFromCodes((codeRows ?? []).map((r) => r.member_code)) + 1;
+        const { data: createdMember, error: createMemErr } = await supabase
+          .from("gym_members")
+          .insert({
+            clinic_id: gym.id,
+            member_code: formatMemberCode(nextMemberSeq),
+            name: input.customer_name,
+            phone: input.customer_phone,
+            city: gym.city,
+            goal: "walk_in_bill",
+            source: "manual_invoice",
+            status: "active",
+            joined_on: today,
+          })
+          .select("id")
+          .single();
+        if (createMemErr || !createdMember?.id) {
+          return NextResponse.json(
+            { error: createMemErr?.message ?? "Failed to create customer record" },
+            { status: 500 }
+          );
+        }
+        resolvedMemberId = createdMember.id;
+      }
+    }
+
+    if (!resolvedMemberId) {
+      return NextResponse.json(
+        { error: "Select an existing member or enter Name & Phone" },
+        { status: 400 }
+      );
+    }
+
     const [{ data: settings }, { data: invNums }] = await Promise.all([
       supabase.from("gym_settings").select("*").eq("clinic_id", gym.id).maybeSingle(),
       supabase.from("gym_invoices").select("number").eq("clinic_id", gym.id),
@@ -234,7 +326,7 @@ export async function POST(req: Request) {
       .from("gym_invoices")
       .insert({
         clinic_id: gym.id,
-        member_id: input.memberId,
+        member_id: resolvedMemberId,
         number: formatInvoiceNumber(settings?.invoice_prefix ?? "INV", today, seq),
         issue_date: today,
         due_date: input.due_date || today,

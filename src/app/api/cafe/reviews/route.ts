@@ -1,25 +1,43 @@
 import { NextResponse } from "next/server";
-import { handleApiError, requireClinicMember } from "@/lib/auth";
+import { AuthError, handleApiError, requireClinicMember } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { usePreviewClientStore } from "@/lib/preview";
+import {
+  PREVIEW_CAFE_CLINIC_ID,
+  isLocalPreviewMode,
+  usePreviewClientStore,
+} from "@/lib/preview";
 import { getPreviewStore } from "@/lib/preview-store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { clinic } = await requireClinicMember();
-    if (clinic.specialty !== "cafe") {
-      return NextResponse.json(
-        { error: "Static QR reviews view is only available for cafes" },
-        { status: 403 }
-      );
+    let clinicId: string;
+    if (isLocalPreviewMode()) {
+      const store = getPreviewStore();
+      const cafe =
+        store.clinics.find(
+          (c) => c.id === PREVIEW_CAFE_CLINIC_ID && c.specialty === "cafe"
+        ) ?? store.clinics.find((c) => c.specialty === "cafe");
+      if (!cafe) {
+        throw new AuthError(404, "No cafe configured in preview mode", "CAFE_NOT_FOUND");
+      }
+      clinicId = cafe.id;
+    } else {
+      const { clinic } = await requireClinicMember();
+      if (clinic.specialty !== "cafe") {
+        return NextResponse.json(
+          { error: "Static QR reviews view is only available for cafes" },
+          { status: 403 }
+        );
+      }
+      clinicId = clinic.id;
     }
 
     if (usePreviewClientStore()) {
       const store = getPreviewStore();
       const reviews = store.feedback
-        .filter((f) => f.clinic_id === clinic.id && f.source === "static_qr")
+        .filter((f) => f.clinic_id === clinicId && f.source === "static_qr")
         .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 
       const total = reviews.length;
@@ -43,18 +61,18 @@ export async function GET() {
       supabase
         .from("feedback")
         .select("id", { count: "exact", head: true })
-        .eq("clinic_id", clinic.id)
+        .eq("clinic_id", clinicId)
         .eq("source", "static_qr"),
       supabase
         .from("feedback")
         .select("id", { count: "exact", head: true })
-        .eq("clinic_id", clinic.id)
+        .eq("clinic_id", clinicId)
         .eq("source", "static_qr")
         .eq("routed_to_google", true),
       supabase
         .from("feedback")
         .select("id", { count: "exact", head: true })
-        .eq("clinic_id", clinic.id)
+        .eq("clinic_id", clinicId)
         .eq("source", "static_qr")
         .eq("routed_to_google", false),
       supabase
@@ -62,7 +80,7 @@ export async function GET() {
         .select(
           "id, rating, comment, routed_to_google, customer_name, customer_phone, table_or_ref, doctor_alerted_at, created_at"
         )
-        .eq("clinic_id", clinic.id)
+        .eq("clinic_id", clinicId)
         .eq("source", "static_qr")
         .order("created_at", { ascending: false })
         .limit(100),

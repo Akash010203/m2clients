@@ -84,15 +84,29 @@ export const gymCancelInvoiceSchema = z.object({
   invoiceId: z.string().uuid(),
 });
 
-export const gymManualInvoiceSchema = z.object({
-  memberId: z.string().uuid(),
-  subtotal: z.coerce.number().positive().max(500000),
-  discount_amount: z.coerce.number().min(0).default(0),
-  discount_note: z.string().trim().max(120).optional().nullable(),
-  due_date: isoDate.optional().nullable(),
-  initial_payment: z.coerce.number().min(0).default(0),
-  payment_method: z.enum(["cash", "upi", "card", "bank_transfer"]).default("upi"),
-});
+export const gymManualInvoiceSchema = z
+  .object({
+    memberId: z.string().uuid().optional().nullable(),
+    customer_name: z.string().trim().min(2, "Enter customer / member name").max(100).optional().nullable(),
+    customer_phone: indianPhoneSchema.optional().nullable(),
+    subtotal: z.coerce.number().positive().max(500000),
+    discount_amount: z.coerce.number().min(0).default(0),
+    discount_note: z.string().trim().max(120).optional().nullable(),
+    due_date: isoDate.optional().nullable(),
+    initial_payment: z.coerce.number().min(0).default(0),
+    payment_method: z.enum(["cash", "upi", "card", "bank_transfer"]).default("upi"),
+  })
+  .superRefine((data, ctx) => {
+    const hasExisting = Boolean(data.memberId);
+    const hasManual = Boolean(data.customer_name && data.customer_phone);
+    if (!hasExisting && !hasManual) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["customer_name"],
+        message: "Select an existing member OR type both Name and 10-digit Mobile Number",
+      });
+    }
+  });
 
 export const gymEnquiryCreateSchema = z.object({
   name: z.string().trim().min(2).max(100),
