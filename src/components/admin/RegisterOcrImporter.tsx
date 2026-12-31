@@ -471,9 +471,9 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
 
           {/* Desktop/Tablet table view */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-white/75 text-slate-600">
                   <th className="py-2 pr-2">Mobile (10d)</th>
                   <th className="py-2 pr-2">Patient Name</th>
                   {selectedClinic?.specialty === "vet" && (
@@ -485,13 +485,13 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
                   <th className="py-2 text-right">Del</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/60">
                 {rows.map((r) => {
                   const phoneValid = Boolean(normalizeIndianPhone(r.phone));
                   const rowBg = !phoneValid
-                    ? "bg-red-50/70"
+                    ? "bg-red-50/60"
                     : r.confidence === "low"
-                      ? "bg-amber-50/70"
+                      ? "bg-amber-50/60"
                       : "";
 
                   return (
@@ -503,10 +503,8 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
                           onChange={(e) =>
                             updateRow(r.id, { phone: e.target.value })
                           }
-                          className={`w-32 rounded-lg border px-2 py-1.5 font-mono ${
-                            phoneValid
-                              ? "border-slate-300 bg-white"
-                              : "border-red-400 bg-white text-red-700"
+                          className={`glass-input w-full min-w-[120px] rounded-xl px-2.5 py-1.5 font-mono ${
+                            phoneValid ? "" : "border-red-400 text-red-700"
                           }`}
                         />
                       </td>
@@ -517,7 +515,7 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
                           onChange={(e) =>
                             updateRow(r.id, { name: e.target.value })
                           }
-                          className="w-36 rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+                          className="glass-input w-full min-w-[140px] rounded-xl px-2.5 py-1.5"
                         />
                       </td>
                       {selectedClinic?.specialty === "vet" && (
@@ -528,7 +526,7 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
                             onChange={(e) =>
                               updateRow(r.id, { petName: e.target.value })
                             }
-                            className="w-24 rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+                            className="glass-input w-full min-w-[96px] rounded-xl px-2.5 py-1.5"
                           />
                         </td>
                       )}
@@ -539,7 +537,7 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
                           onChange={(e) =>
                             updateRow(r.id, { treatmentLabel: e.target.value })
                           }
-                          className="w-40 rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+                          className="glass-input w-full min-w-[150px] rounded-xl px-2.5 py-1.5"
                         />
                       </td>
                       <td className="py-2 pr-2">
@@ -549,16 +547,18 @@ export function RegisterOcrImporter({ clinics }: RegisterOcrImporterProps) {
                           onChange={(e) =>
                             updateRow(r.id, { nextDueDate: e.target.value })
                           }
-                          className="rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+                          className="glass-input w-full min-w-[135px] rounded-xl px-2.5 py-1.5"
                         />
                       </td>
-                      <td className="py-2 pr-2 capitalize">{r.confidence}</td>
+                      <td className="py-2 pr-2 font-semibold capitalize text-slate-700">
+                        {r.confidence}
+                      </td>
                       <td className="py-2 text-right">
                         <button
                           type="button"
                           onClick={() => deleteRow(r.id)}
                           aria-label="Remove row"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-full p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

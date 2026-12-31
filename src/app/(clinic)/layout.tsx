@@ -96,7 +96,7 @@ export default async function ClinicLayout({
 
   return (
     <div className="min-h-[100dvh] pb-[calc(6.75rem+env(safe-area-inset-bottom))]">
-      <header className="sticky top-0 z-30 mx-auto max-w-2xl px-3 pt-[calc(0.625rem+env(safe-area-inset-top))]">
+      <header className="sticky top-0 z-30 mx-auto max-w-3xl px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:px-4">
         <LiquidGlass
           radius={999}
           bezel={28}
@@ -165,7 +165,7 @@ export default async function ClinicLayout({
         </LiquidGlass>
       </header>
 
-      <main className="mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-5">
+      <main className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
         {children}
       </main>
 

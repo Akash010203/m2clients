@@ -30,7 +30,7 @@ export default async function HomePage() {
         zoom={1.09}
         fringe={0.18}
         blur={0.9}
-        className="w-full max-w-lg p-6 sm:p-8"
+        className="w-full max-w-xl p-6 sm:p-8"
       >
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/55 px-3 py-1 text-xs font-semibold text-sky-900 shadow-sm">
           Dental • Veterinary • Physiotherapy

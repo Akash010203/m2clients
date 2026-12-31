@@ -24,6 +24,19 @@
     touch-action: manipulation;
   }
 
+  /* Restore pointer cursor in Tailwind v4 for mouse/trackpad laptop users */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Crisp keyboard focus rings for Tab navigation on laptops */
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid rgba(14, 165, 233, 0.85);
+    outline-offset: 2px;
+  }
+
   /* Prevent iOS Safari auto-zoom on form inputs (requires >=16px) */
   @media (max-width: 639px) {
     input:not([type="checkbox"]):not([type="radio"]),
