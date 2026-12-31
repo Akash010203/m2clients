@@ -10,7 +10,8 @@ import {
   Send,
   AlertCircle,
 } from "lucide-react";
-import type { WhatsAppMode } from "@/lib/types";
+import type { Specialty, WhatsAppMode } from "@/lib/types";
+import { CafeQrReviewsList } from "@/components/admin/CafeQrReviewsList";
 import {
   DueQueueCard,
   type DueQueueItem,
@@ -23,6 +24,7 @@ type QueueTab = "overdue" | "today" | "upcoming7d";
 export default function DuePage() {
   const [tab, setTab] = useState<QueueTab>("today");
   const [loading, setLoading] = useState(true);
+  const [specialty, setSpecialty] = useState<Specialty | null>(null);
   const [autoSending, setAutoSending] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [whatsappMode, setWhatsappMode] = useState<WhatsAppMode>("manual_link");
@@ -41,6 +43,7 @@ export default function DuePage() {
       const res = await fetch("/api/recalls/due");
       if (!res.ok) return;
       const data = await res.json();
+      setSpecialty(data.specialty ?? null);
       setWhatsappMode(data.whatsappMode ?? "manual_link");
       setOverdue(data.overdue ?? []);
       setTodayItems(data.todayItems ?? []);
@@ -100,6 +103,10 @@ export default function DuePage() {
     } finally {
       setAutoSending(false);
     }
+  }
+
+  if (specialty === "cafe") {
+    return <CafeQrReviewsList endpoint="/api/cafe/reviews" />;
   }
 
   return (

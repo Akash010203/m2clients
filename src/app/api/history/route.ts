@@ -66,7 +66,10 @@ export async function GET(req: Request) {
             })),
         }));
 
-      return NextResponse.json({ patients: matched });
+      return NextResponse.json({
+        specialty: clinic.specialty,
+        patients: matched,
+      });
     }
 
     const supabase = await createServerSupabaseClient();
@@ -140,6 +143,7 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json({
+      specialty: clinic.specialty,
       patients: data ?? [],
     });
   } catch (err) {

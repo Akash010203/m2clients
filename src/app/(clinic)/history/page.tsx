@@ -9,7 +9,9 @@ import {
   Search,
   Star,
 } from "lucide-react";
+import type { Specialty } from "@/lib/types";
 import { formatDateIndian } from "@/lib/templates/presets";
+import { CafeQrReviewsList } from "@/components/admin/CafeQrReviewsList";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 
 interface HistoryPatient {
@@ -46,6 +48,7 @@ interface HistoryPatient {
 export default function HistoryPage() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [specialty, setSpecialty] = useState<Specialty | null>(null);
   const [patients, setPatients] = useState<HistoryPatient[]>([]);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
@@ -58,6 +61,7 @@ export default function HistoryPage() {
         );
         if (!res.ok) return;
         const data = await res.json();
+        setSpecialty(data.specialty ?? null);
         setPatients(data.patients ?? []);
       } finally {
         setLoading(false);
@@ -80,6 +84,10 @@ export default function HistoryPage() {
     } finally {
       setDownloadingId(null);
     }
+  }
+
+  if (specialty === "cafe") {
+    return <CafeQrReviewsList endpoint="/api/cafe/reviews" />;
   }
 
   return (

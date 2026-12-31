@@ -7,6 +7,7 @@ import { getClinicMonthlyOutboundCount } from "@/lib/whatsapp/dispatcher";
 import { usePreviewDataStore } from "@/lib/preview";
 import { getPreviewStore } from "@/lib/preview-store";
 import { isUuid } from "@/lib/validation";
+import { CafeQrReviewsList } from "@/components/admin/CafeQrReviewsList";
 import { ClinicConfigForm } from "@/components/admin/ClinicConfigForm";
 import { PrintableQrGenerator } from "@/components/admin/PrintableQrGenerator";
 import { QuotaMeter } from "@/components/admin/QuotaMeter";
@@ -77,17 +78,22 @@ export default async function EditClinicPage({
       <ClinicConfigForm mode="edit" initialClinic={clinicRow} />
 
       {clinicRow.specialty === "cafe" && (
-        <PrintableQrGenerator
-          slug={clinicRow.slug}
-          businessName={clinicRow.name}
-          city={clinicRow.city}
-          logoUrl={clinicRow.logo_url}
-          appUrl={
-            process.env.NEXT_PUBLIC_APP_URL ||
-            process.env.URL ||
-            "http://localhost:3000"
-          }
-        />
+        <>
+          <PrintableQrGenerator
+            slug={clinicRow.slug}
+            businessName={clinicRow.name}
+            city={clinicRow.city}
+            logoUrl={clinicRow.logo_url}
+            appUrl={
+              process.env.NEXT_PUBLIC_APP_URL ||
+              process.env.URL ||
+              "http://localhost:3000"
+            }
+          />
+          <CafeQrReviewsList
+            endpoint={`/api/admin/clinics/${clinicRow.id}/qr-reviews`}
+          />
+        </>
       )}
     </div>
   );

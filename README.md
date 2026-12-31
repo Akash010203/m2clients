@@ -38,7 +38,9 @@ npm run build
 ## 2. Supabase + Native Clerk Third-Party Auth Setup (No Deprecated JWT Templates)
 
 1. Create a free Supabase project (Mumbai `ap-south-1` recommended for Bhopal latency).
-2. Run `supabase/migrations/001_initial_schema.sql` in the **Supabase SQL Editor**. This creates all 6 tables, composite indexes, RLS policies using `public.clerk_org_id()`, and the private `consent-pdfs` storage bucket.
+2. Run `supabase/migrations/001_initial_schema.sql` and then `supabase/migrations/002_static_qr_and_niches.sql` in the **Supabase SQL Editor**.
+   - `001` creates all 6 core tables, composite indexes, RLS policies using `public.clerk_org_id()`, and the private `consent-pdfs` storage bucket.
+   - `002` safely adds `clinics.slug`, expands `clinics.specialty` to `('dental', 'vet', 'physio', 'gym', 'salon', 'cafe')`, and enables walk-in `static_qr` reviews (with 6-hour salted SHA-256 anti-spam `submitter_hash`).
 3. In **Clerk Dashboard → Configure → Organizations**, enable Organizations (1 Organization = 1 Clinic).
 4. In **Clerk Dashboard → Integrations → Supabase**, activate the **Native Supabase Third-Party Auth integration** (adds the `role: "authenticated"` claim and passes `org_id` automatically — do NOT create legacy JWT templates).
 5. In **Supabase Dashboard → Authentication → Third-Party Auth**, add **Clerk** and paste your Clerk Frontend API domain.
@@ -111,3 +113,12 @@ npm run build
    - Disable automatic Deploy Previews for WIP branches and merge into `main` only when ready to ship production builds.
    - Consent PDF downloads use 120-second direct Supabase Storage signed URLs (0 Netlify bandwidth).
    - Clinic images upload browser-direct to Cloudinary and serve from `res.cloudinary.com` (0 Netlify bandwidth).
+   - Cafe printable standee QR PNGs (`1024×1024` & `1200×1800`) generate 100% client-side in the browser (0 Netlify compute/bandwidth).
+
+---
+
+## 7. Multi-Niche Mode & Local Preview Mode
+
+- **Dental, Vet, Physio, Gym, Salon:** All use the exact same Reception Desk (`/desk`) number entry flow → automated recalls → DPDP consent/waiver PDFs → **automated 2-hour smart 5★ Google review link** (`/f/[token]`), with niche-specific labels (`Patient Name`, `Member Name`, `Customer Name`) and presets.
+- **Cafes & Restaurants (`cafe` ONLY):** Use the zero-entry **Static Table/Counter QR Review System** (`/r/[slug]`), the 1-click **Printable QR Standee Generator**, and the **Cafe Table QR Reviews & Manager Alerts list** inside `/admin/clinics/[id]` (plus `/due` and `/history` if a cafe owner logs in). When creating a cafe's Fast2SMS weekly digest template, phrase the 4 numeric slots as QR Scans, `0`, 4–5★ Google Routes, and 1–3★ Manager Alerts.
+- **Local Preview Mode (Dev Only):** Setting `LOCAL_PREVIEW_NO_AUTH=true` in `.env.local` switches off Clerk login and enables an in-memory demo store (including demo cafe `/r/brew-house-bhopal`). It is hard-disabled whenever `NODE_ENV === "production"`, and must **never** be set on Netlify.

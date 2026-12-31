@@ -85,6 +85,7 @@ export async function GET() {
       }
 
       return NextResponse.json({
+        specialty: clinic.specialty,
         whatsappMode: clinic.whatsapp_mode,
         today: dueToday,
         overdue,
@@ -175,6 +176,7 @@ export async function GET() {
     }
 
     return NextResponse.json({
+      specialty: clinic.specialty,
       whatsappMode: clinic.whatsapp_mode,
       today: dueToday,
       overdue,
