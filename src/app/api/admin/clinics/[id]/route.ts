@@ -216,3 +216,44 @@ export async function PATCH(
     return handleApiError(err);
   }
 }
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireSuperAdmin();
+    const { id } = await context.params;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "Invalid clinic ID" }, { status: 400 });
+    }
+
+    const admin = getSupabaseAdmin();
+    const { data: existing } = await admin
+      .from("clinics")
+      .select("id, clerk_org_id, name")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!existing) {
+      return NextResponse.json({ error: "Business not found" }, { status: 404 });
+    }
+
+    // Safety guardrail: only sample businesses can be deleted from this endpoint
+    if (!existing.clerk_org_id?.startsWith("sample_")) {
+      return NextResponse.json(
+        { error: "Only sample businesses can be deleted here." },
+        { status: 403 }
+      );
+    }
+
+    const { error } = await admin.from("clinics").delete().eq("id", id);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ ok: true, deletedId: id });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

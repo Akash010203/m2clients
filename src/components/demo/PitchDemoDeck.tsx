@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   Banknote,
@@ -14,6 +15,7 @@ import {
   PawPrint,
   QrCode,
   RotateCcw,
+  Scissors,
   ShieldCheck,
   Sparkles,
   Star,
@@ -22,7 +24,7 @@ import {
 } from "lucide-react";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 
-type PitchNiche = "dental" | "vet" | "gym" | "cafe";
+export type PitchNiche = "dental" | "vet" | "physio" | "gym" | "salon" | "cafe";
 
 interface NicheCopy {
   label: string;
@@ -108,6 +110,72 @@ const NICHES: Record<PitchNiche, NicheCopy> = {
     defaultAvgTicket: 1200,
     unitWord: "pet visit",
   },
+  physio: {
+    label: "Physiotherapy",
+    shortLabel: "Physio",
+    icon: Activity,
+    accentText: "text-teal-700",
+    accentGradient: "from-teal-500 to-cyan-600",
+    accentSoft: "bg-teal-500/10 text-teal-800 border-teal-200/70",
+    headline: "Keep rehab patients completing their full 2-day, weekly & monthly sessions.",
+    subheadline:
+      "Automated post-visit follow-ups, bilingual zero-OTP consent PDFs, and smart Google review routing for busy physiotherapy clinics.",
+    painPoints: [
+      "Patients drop off after session 2 or 3 once pain reduces slightly.",
+      "Receptionists spend too long chasing missed physio appointments on phone calls.",
+      "Happy recovery stories rarely turn into public 5★ Google reviews.",
+    ],
+    solutionBullets: [
+      "Auto-reminders for +2d session, +7d weekly & +30d monthly rehab follow-ups.",
+      "Zero-OTP finger signature or 1-tap WhatsApp consent saved securely as a PDF.",
+      "2-hr post-visit router sends 4–5★ to Google and alerts the therapist privately on 1–3★.",
+    ],
+    recallExample: [
+      { tag: "Physio Session", gap: "+2 days", msg: "Namaste Rahul ji, FlexFit Physio mein aapka agla session 2 din baad due hai." },
+      { tag: "Weekly Review", gap: "+7 days", msg: "Weekly progress checkup reminder — reply CONFIRM or RESCHEDULE." },
+      { tag: "Monthly Rehab", gap: "+30 days", msg: "Time for your monthly mobility checkup at FlexFit Physio." },
+    ],
+    modules: [
+      "Automated Recall & Review Router",
+      "Zero-OTP Digital Consent PDFs",
+      "Sunday Weekly WhatsApp Summary",
+    ],
+    defaultAvgTicket: 800,
+    unitWord: "session",
+  },
+  salon: {
+    label: "Salon & Studio",
+    shortLabel: "Salon",
+    icon: Scissors,
+    accentText: "text-pink-700",
+    accentGradient: "from-pink-500 to-rose-600",
+    accentSoft: "bg-pink-500/10 text-pink-800 border-pink-200/70",
+    headline: "Bring back hair, skin & bridal clients before they try another salon.",
+    subheadline:
+      "Automated 14d / 30d / 45d rebooking reminders, 2-hr Google review routing, and private owner alerts for unhappy visits.",
+    painPoints: [
+      "Customers forget when their keratin, facial, or grooming touch-up is due.",
+      "One unhappy haircut or skin reaction review hurts local Google rankings.",
+      "WhatsApp broadcasts feel spammy — timed personal reminders convert better.",
+    ],
+    solutionBullets: [
+      "Service presets: Hair/Grooming (+30d), Skin/Keratin (+45d), Bridal Sitting (+14d).",
+      "Zero-OTP treatment consent PDFs for chemical/skin procedures.",
+      "4–5★ clients go straight to Google Reviews; 1–3★ alerts the owner privately.",
+    ],
+    recallExample: [
+      { tag: "Hair / Grooming", gap: "+30 days", msg: "Hi Neha! It's almost 30 days since your last visit. Reply YES to reserve your slot." },
+      { tag: "Skin / Keratin", gap: "+45 days", msg: "Time for your keratin / skin follow-up touch-up at Studio Glow." },
+      { tag: "Bridal Sitting", gap: "+14 days", msg: "Your next bridal package sitting is coming up in 2 days." },
+    ],
+    modules: [
+      "Automated Rebooking & Review Router",
+      "Zero-OTP Service Consent PDFs",
+      "Sunday Weekly WhatsApp Summary",
+    ],
+    defaultAvgTicket: 1500,
+    unitWord: "booking",
+  },
   gym: {
     label: "Gym / Fitness",
     shortLabel: "Gym",
@@ -176,13 +244,17 @@ const NICHES: Record<PitchNiche, NicheCopy> = {
   },
 };
 
-export function PitchDemoDeck() {
-  const [niche, setNiche] = useState<PitchNiche>("dental");
+export function PitchDemoDeck({
+  initialNiche = "dental",
+}: {
+  initialNiche?: PitchNiche;
+}) {
+  const [niche, setNiche] = useState<PitchNiche>(initialNiche);
   const [lang, setLang] = useState<"en" | "hi">("en");
   const [rating, setRating] = useState<number>(0);
   const [simSent, setSimSent] = useState(false);
   const [recoveredCount, setRecoveredCount] = useState(4);
-  const [avgTicket, setAvgTicket] = useState(NICHES.dental.defaultAvgTicket);
+  const [avgTicket, setAvgTicket] = useState(NICHES[initialNiche].defaultAvgTicket);
 
   const info = NICHES[niche];
   const monthlyValue = recoveredCount * avgTicket;

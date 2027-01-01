@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   Coffee,
   Dumbbell,
+  Loader2,
   PawPrint,
   Plus,
   Scissors,
+  Sparkles,
   Stethoscope,
   X,
 } from "lucide-react";
@@ -70,8 +73,11 @@ const BUSINESS_OPTIONS: BusinessOption[] = [
 ];
 
 export function AddBusinessMenu() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [creatingSample, setCreatingSample] = useState<Specialty | null>(null);
+  const [sampleError, setSampleError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -86,13 +92,39 @@ export function AddBusinessMenu() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
+  async function handleCreateSample(specialty: Specialty) {
+    setCreatingSample(specialty);
+    setSampleError(null);
+    try {
+      const res = await fetch("/api/admin/clinics/sample", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ specialty }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSampleError(data.error ?? "Failed to create sample business.");
+        return;
+      }
+      setOpen(false);
+      router.refresh();
+      if (data.clinic?.id) {
+        router.push(`/admin/clinics/${data.clinic.id}`);
+      }
+    } catch {
+      setSampleError("Network error creating sample business.");
+    } finally {
+      setCreatingSample(null);
+    }
+  }
+
   const modal = open ? (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-business-picker-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (e.target === e.currentTarget && !creatingSample) setOpen(false);
       }}
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/45 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-md sm:p-4"
     >
@@ -115,12 +147,14 @@ export function AddBusinessMenu() {
               What are you adding?
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              Choose a business type to pre-fill presets, labels, and QR review
-              settings.
+              Create a real client, or click <strong>Add Sample</strong> to seed
+              realistic patients, orders, invoices &amp; reviews in the real app
+              (deletable in 1 click).
             </p>
           </div>
           <button
             type="button"
+            disabled={Boolean(creatingSample)}
             onClick={() => setOpen(false)}
             aria-label="Close picker"
             className="glass-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600"
@@ -129,31 +163,61 @@ export function AddBusinessMenu() {
           </button>
         </div>
 
+        {sampleError && (
+          <div className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+            {sampleError}
+          </div>
+        )}
+
         <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {BUSINESS_OPTIONS.map((opt) => {
             const Icon = opt.icon;
+            const isBusy = creatingSample === opt.specialty;
             return (
-              <Link
+              <div
                 key={opt.specialty}
-                href={`/admin/clinics/new?specialty=${opt.specialty}`}
-                onClick={() => setOpen(false)}
                 style={{ background: "rgba(255, 255, 255, 0.86)" }}
-                className="glass-pill flex min-h-[68px] items-center gap-3 rounded-2xl p-3.5 text-left"
+                className="glass-pill flex flex-col justify-between gap-2.5 rounded-2xl p-3.5 text-left"
               >
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${opt.accent}`}
-                >
-                  <Icon className="h-5 w-5" />
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${opt.accent}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {opt.title}
+                    </p>
+                    <p className="truncate text-[11px] font-medium text-slate-600">
+                      {opt.subtitle}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900">
-                    {opt.title}
-                  </p>
-                  <p className="truncate text-[11px] font-medium text-slate-600">
-                    {opt.subtitle}
-                  </p>
+                <div className="flex items-center gap-1.5">
+                  <Link
+                    href={`/admin/clinics/new?specialty=${opt.specialty}`}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3 text-[11px] font-bold text-white shadow-sm"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Create
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={Boolean(creatingSample)}
+                    onClick={() => handleCreateSample(opt.specialty)}
+                    className="glass-pill inline-flex min-h-[34px] items-center justify-center gap-1 rounded-full px-3 text-[11px] font-bold text-amber-800 disabled:opacity-60"
+                  >
+                    {isBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                    )}
+                    {isBusy ? "Seeding..." : "Add Sample"}
+                  </button>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

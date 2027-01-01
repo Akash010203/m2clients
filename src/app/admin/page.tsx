@@ -6,6 +6,7 @@ import { getClinicMonthlyOutboundCount } from "@/lib/whatsapp/dispatcher";
 import { usePreviewDataStore } from "@/lib/preview";
 import { getPreviewStore } from "@/lib/preview-store";
 import { AddBusinessMenu } from "@/components/admin/AddBusinessMenu";
+import { DeleteSampleButton } from "@/components/admin/DeleteSampleButton";
 import { QuotaMeter } from "@/components/admin/QuotaMeter";
 import LiquidGlass from "@/components/ui/LiquidGlass";
 import type { ClinicRow } from "@/lib/types";
@@ -177,6 +178,11 @@ export default async function AdminDashboardPage() {
                     <span className="shrink-0 rounded-full border border-white/85 bg-white/60 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-700">
                       {clinic.specialty}
                     </span>
+                    {clinic.clerk_org_id?.startsWith("sample_") && (
+                      <span className="shrink-0 rounded-full border border-amber-300/80 bg-amber-100/90 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                        Sample
+                      </span>
+                    )}
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                         clinic.messaging_enabled !== false && clinic.management_enabled
@@ -206,76 +212,111 @@ export default async function AdminDashboardPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
-                  {clinic.specialty === "dental" && clinic.management_enabled && (
-                    <Link
-                      href="/clinic?niche=dental"
-                      className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
-                    >
-                      Dental OS
-                    </Link>
-                  )}
-                  {clinic.specialty === "vet" && clinic.management_enabled && (
-                    <Link
-                      href="/clinic?niche=vet"
-                      className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-emerald-500 to-teal-600 px-3.5 text-xs font-bold text-white shadow-sm"
-                    >
-                      Vet OS
-                    </Link>
-                  )}
-                  {clinic.specialty === "gym" && clinic.management_enabled && (
-                    <Link
-                      href="/gym"
-                      className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
-                    >
-                      Open Gym OS
-                    </Link>
-                  )}
-                  {clinic.specialty === "cafe" && (
-                    <>
-                      {(clinic.messaging_enabled !== false ||
-                        clinic.management_enabled ||
-                        clinic.cashier_enabled) && (
-                        <Link
-                          href={
-                            clinic.messaging_enabled !== false
-                              ? "/cafe"
-                              : clinic.management_enabled
-                                ? "/cafe/pos"
-                                : "/cafe/cashier"
-                          }
-                          className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm"
-                        >
-                          Open Cafe
-                        </Link>
-                      )}
-                      {clinic.management_enabled && (
-                        <Link
-                          href="/cafe/pos"
-                          className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-slate-800"
-                        >
-                          POS
-                        </Link>
-                      )}
-                      {clinic.cashier_enabled && (
-                        <Link
-                          href="/cafe/cashier"
-                          className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-emerald-800"
-                        >
-                          Cashier
-                        </Link>
-                      )}
-                      {clinic.slug && clinic.messaging_enabled !== false && (
-                        <a
-                          href={`/r/${clinic.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-amber-800"
-                        >
-                          QR Page
-                        </a>
-                      )}
-                    </>
-                  )}
+                  {(() => {
+                    const isSample = Boolean(
+                      clinic.clerk_org_id?.startsWith("sample_")
+                    );
+                    const hrefFor = (target: string) =>
+                      isSample
+                        ? `/api/admin/clinics/${clinic.id}/open-sample?next=${encodeURIComponent(target)}`
+                        : target;
+
+                    return (
+                      <>
+                        {clinic.specialty === "dental" &&
+                          clinic.management_enabled && (
+                            <Link
+                              href={hrefFor("/clinic?niche=dental")}
+                              prefetch={false}
+                              className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
+                            >
+                              Dental OS
+                            </Link>
+                          )}
+                        {clinic.specialty === "vet" &&
+                          clinic.management_enabled && (
+                            <Link
+                              href={hrefFor("/clinic?niche=vet")}
+                              prefetch={false}
+                              className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-emerald-500 to-teal-600 px-3.5 text-xs font-bold text-white shadow-sm"
+                            >
+                              Vet OS
+                            </Link>
+                          )}
+                        {clinic.specialty === "gym" &&
+                          clinic.management_enabled && (
+                            <Link
+                              href={hrefFor("/gym")}
+                              prefetch={false}
+                              className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
+                            >
+                              Open Gym OS
+                            </Link>
+                          )}
+                        {isSample &&
+                          clinic.specialty !== "cafe" &&
+                          clinic.messaging_enabled !== false && (
+                            <Link
+                              href={hrefFor("/desk")}
+                              prefetch={false}
+                              className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-slate-800"
+                            >
+                              Open Desk
+                            </Link>
+                          )}
+                        {clinic.specialty === "cafe" && (
+                          <>
+                            {(clinic.messaging_enabled !== false ||
+                              clinic.management_enabled ||
+                              clinic.cashier_enabled) && (
+                              <Link
+                                href={hrefFor(
+                                  clinic.messaging_enabled !== false
+                                    ? "/cafe"
+                                    : clinic.management_enabled
+                                      ? "/cafe/pos"
+                                      : "/cafe/cashier"
+                                )}
+                                prefetch={false}
+                                className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm"
+                              >
+                                Open Cafe
+                              </Link>
+                            )}
+                            {clinic.management_enabled && (
+                              <Link
+                                href={hrefFor("/cafe/pos")}
+                                prefetch={false}
+                                className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-slate-800"
+                              >
+                                POS
+                              </Link>
+                            )}
+                            {clinic.cashier_enabled && (
+                              <Link
+                                href={hrefFor("/cafe/cashier")}
+                                prefetch={false}
+                                className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-emerald-800"
+                              >
+                                Cashier
+                              </Link>
+                            )}
+                            {clinic.slug &&
+                              clinic.messaging_enabled !== false && (
+                                <a
+                                  href={`/r/${clinic.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-amber-800"
+                                >
+                                  QR Page
+                                </a>
+                              )}
+                          </>
+                        )}
+                      </>
+                    );
+                  })()}
                   <Link
                     href={`/admin/clinics/${clinic.id}`}
                     className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-slate-800"
@@ -283,6 +324,12 @@ export default async function AdminDashboardPage() {
                     <Settings2 className="h-3.5 w-3.5 text-sky-700" />
                     Configure
                   </Link>
+                  {clinic.clerk_org_id?.startsWith("sample_") && (
+                    <DeleteSampleButton
+                      clinicId={clinic.id}
+                      clinicName={clinic.name}
+                    />
+                  )}
                 </div>
               </div>
 

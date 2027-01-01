@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
-import { PitchDemoDeck } from "@/components/demo/PitchDemoDeck";
+import { PitchDemoDeck, type PitchNiche } from "@/components/demo/PitchDemoDeck";
 
 export const metadata: Metadata = {
   title: "Live Pitch Demo — Recall, Zero-OTP Consent & Smart Review OS",
   description:
-    "Interactive product walkthrough and ROI calculator for Dental Clinics, Veterinary Clinics, Gyms, and Cafes.",
+    "Interactive product walkthrough and ROI calculator for Dental, Veterinary, Physiotherapy, Gym, Salon, and Cafe businesses.",
 };
 
-export default function PublicDemoPage() {
-  return <PitchDemoDeck />;
+const VALID_NICHES = new Set<PitchNiche>([
+  "dental",
+  "vet",
+  "physio",
+  "gym",
+  "salon",
+  "cafe",
+]);
+
+export default async function PublicDemoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ niche?: string }>;
+}) {
+  const sp = await searchParams;
+  const raw = (sp.niche ?? "").toLowerCase() as PitchNiche;
+  const initialNiche: PitchNiche = VALID_NICHES.has(raw) ? raw : "dental";
+  return <PitchDemoDeck initialNiche={initialNiche} />;
 }

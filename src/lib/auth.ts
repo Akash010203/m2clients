@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getFounderSampleClinic } from "@/lib/sample-session";
 import {
   PREVIEW_ORG_ID,
   PREVIEW_USER_ID,
@@ -46,6 +47,16 @@ export async function requireClinicMember(): Promise<ClinicMemberContext> {
 
   if (!userId) {
     throw new AuthError(401, "Authentication required", "UNAUTHENTICATED");
+  }
+
+  // Founder-only: allow viewing a seeded `sample_*` business without switching Clerk orgs
+  const sampleClinic = await getFounderSampleClinic(userId);
+  if (sampleClinic) {
+    return {
+      userId,
+      orgId: sampleClinic.clerk_org_id,
+      clinic: sampleClinic,
+    };
   }
 
   if (!orgId) {
