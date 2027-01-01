@@ -25,6 +25,7 @@ interface ClinicShellProps {
   dentalCity: string;
   vetCity: string;
   lockedSpecialty: ClinicOsSpecialty;
+  isSuperAdmin?: boolean;
   preview: boolean;
   children: React.ReactNode;
 }
@@ -35,6 +36,7 @@ function ClinicShellInner({
   dentalCity,
   vetCity,
   lockedSpecialty,
+  isSuperAdmin = false,
   preview,
   children,
 }: ClinicShellProps) {
@@ -140,12 +142,14 @@ function ClinicShellInner({
               >
                 Desk
               </Link>
-              <Link
-                href="/admin"
-                className="glass-pill inline-flex min-h-[36px] items-center rounded-full px-3 text-xs font-bold text-slate-800"
-              >
-                Admin
-              </Link>
+              {isSuperAdmin && (
+                <Link
+                  href="/admin"
+                  className="glass-pill inline-flex min-h-[36px] items-center rounded-full px-3 text-xs font-bold text-slate-800"
+                >
+                  Admin
+                </Link>
+              )}
               {!preview && <UserButton />}
             </div>
           </div>

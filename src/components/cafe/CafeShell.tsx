@@ -23,6 +23,7 @@ interface CafeShellProps {
   reviewsEnabled: boolean;
   posEnabled: boolean;
   cashierEnabled: boolean;
+  isSuperAdmin?: boolean;
   preview: boolean;
   children: React.ReactNode;
 }
@@ -34,6 +35,7 @@ export function CafeShell({
   reviewsEnabled,
   posEnabled,
   cashierEnabled,
+  isSuperAdmin = false,
   preview,
   children,
 }: CafeShellProps) {
@@ -88,12 +90,14 @@ export function CafeShell({
                   <span className="hidden sm:inline">Guest</span> QR
                 </a>
               )}
-              <Link
-                href="/admin"
-                className="glass-pill inline-flex min-h-[36px] items-center rounded-full px-3 text-xs font-bold text-slate-800"
-              >
-                Admin
-              </Link>
+              {isSuperAdmin && (
+                <Link
+                  href="/admin"
+                  className="glass-pill inline-flex min-h-[36px] items-center rounded-full px-3 text-xs font-bold text-slate-800"
+                >
+                  Admin
+                </Link>
+              )}
               {preview ? (
                 <span
                   className="glass-pill hidden rounded-full border-amber-300/80 px-2.5 py-1 text-[11px] font-bold text-amber-800 sm:inline-flex"

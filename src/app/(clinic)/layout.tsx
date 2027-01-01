@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Building2, ShieldAlert } from "lucide-react";
 import {
   AuthError,
-  getSuperAdminIdSet,
+  isCurrentUserSuperAdmin,
   requireClinicMember,
 } from "@/lib/auth";
 import { isLocalPreviewMode } from "@/lib/preview";
@@ -28,7 +28,7 @@ export default async function ClinicLayout({
     if (!userId) {
       redirect("/sign-in");
     }
-    isSuperAdmin = getSuperAdminIdSet().has(userId);
+    isSuperAdmin = await isCurrentUserSuperAdmin();
   }
 
   let clinicContext = null;

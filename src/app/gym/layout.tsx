@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthError } from "@/lib/auth";
+import { AuthError, isCurrentUserSuperAdmin } from "@/lib/auth";
 import { requireGymContext } from "@/lib/gym/auth";
 import { isLocalPreviewMode } from "@/lib/preview";
 import { GymShell } from "@/components/gym/GymShell";
@@ -14,6 +14,7 @@ export default async function GymLayout({
   children: React.ReactNode;
 }) {
   const preview = isLocalPreviewMode();
+  const isSuperAdmin = await isCurrentUserSuperAdmin();
 
   let gymName = "Gym OS";
   let city = "Bhopal";
@@ -44,12 +45,14 @@ export default async function GymLayout({
             >
               Reception Desk
             </Link>
-            <Link
-              href="/admin"
-              className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md"
-            >
-              Founder Admin
-            </Link>
+            {isSuperAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md"
+              >
+                Founder Admin
+              </Link>
+            )}
           </div>
         </LiquidGlass>
       </div>
@@ -57,7 +60,12 @@ export default async function GymLayout({
   }
 
   return (
-    <GymShell gymName={gymName} city={city} preview={preview}>
+    <GymShell
+      gymName={gymName}
+      city={city}
+      isSuperAdmin={isSuperAdmin}
+      preview={preview}
+    >
       {children}
     </GymShell>
   );

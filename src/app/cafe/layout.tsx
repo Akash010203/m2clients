@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthError } from "@/lib/auth";
+import { AuthError, isCurrentUserSuperAdmin } from "@/lib/auth";
 import { requireCafeContext } from "@/lib/cafe/auth";
 import { isLocalPreviewMode } from "@/lib/preview";
 import { CafeShell } from "@/components/cafe/CafeShell";
@@ -14,6 +14,7 @@ export default async function CafeLayout({
   children: React.ReactNode;
 }) {
   const preview = isLocalPreviewMode();
+  const isSuperAdmin = await isCurrentUserSuperAdmin();
 
   try {
     const { cafe } = await requireCafeContext("any");
@@ -29,6 +30,7 @@ export default async function CafeLayout({
         reviewsEnabled={reviewsEnabled}
         posEnabled={posEnabled}
         cashierEnabled={cashierEnabled}
+        isSuperAdmin={isSuperAdmin}
         preview={preview}
       >
         {children}
@@ -45,14 +47,16 @@ export default async function CafeLayout({
           <p className="mt-2 text-sm text-slate-700">
             {err instanceof Error ? err.message : "Switch to a Cafe organization."}
           </p>
-          <div className="mt-4 flex justify-center gap-2">
-            <Link
-              href="/admin"
-              className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-4 text-xs font-bold text-white shadow-md"
-            >
-              Founder Admin
-            </Link>
-          </div>
+          {isSuperAdmin && (
+            <div className="mt-4 flex justify-center gap-2">
+              <Link
+                href="/admin"
+                className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-4 text-xs font-bold text-white shadow-md"
+              >
+                Founder Admin
+              </Link>
+            </div>
+          )}
         </LiquidGlass>
       </div>
     );

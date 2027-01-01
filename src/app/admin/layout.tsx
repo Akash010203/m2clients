@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { Building2, Camera, Plus, ShieldCheck } from "lucide-react";
 import { AuthError, requireSuperAdmin } from "@/lib/auth";
@@ -20,28 +20,8 @@ export default async function AdminLayout({
     if (err instanceof AuthError && err.status === 401) {
       redirect("/sign-in");
     }
-    return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <LiquidGlass radius={30} className="max-w-md p-6 text-center">
-          <h1 className="text-lg font-bold text-slate-900">
-            Super Admin Access Required
-          </h1>
-          <p className="mt-2 text-sm text-slate-700">
-            Your Clerk user ID is not listed in{" "}
-            <code className="rounded bg-white/70 px-1.5 py-0.5 text-xs">
-              SUPER_ADMIN_CLERK_IDS
-            </code>
-            .
-          </p>
-          <Link
-            href="/desk"
-            className="mt-4 inline-flex rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md"
-          >
-            Back to Reception Desk
-          </Link>
-        </LiquidGlass>
-      </div>
-    );
+    // Completely hide the admin panel from non-founder accounts
+    notFound();
   }
 
   return (

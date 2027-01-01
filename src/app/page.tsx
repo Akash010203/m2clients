@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { CalendarCheck2, ShieldCheck, Star, ArrowRight } from "lucide-react";
 import LiquidGlass from "@/components/ui/LiquidGlass";
+import { isCurrentUserSuperAdmin } from "@/lib/auth";
 import {
   PREVIEW_CAFE_SLUG,
   PREVIEW_CONSENT_TOKEN,
@@ -18,7 +19,8 @@ export default async function HomePage() {
   if (!preview) {
     const { userId } = await auth();
     if (userId) {
-      redirect("/desk");
+      const superAdmin = await isCurrentUserSuperAdmin();
+      redirect(superAdmin ? "/admin" : "/desk");
     }
   }
 

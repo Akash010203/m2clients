@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -105,6 +105,55 @@ export function getSuperAdminIdSet(): Set<string> {
   );
 }
 
+export function getSuperAdminEmailSet(): Set<string> {
+  const raw = process.env.SUPER_ADMIN_EMAILS ?? "";
+  return new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
+async function isClerkUserSuperAdmin(userId: string): Promise<boolean> {
+  if (getSuperAdminIdSet().has(userId)) {
+    return true;
+  }
+
+  const allowedEmails = getSuperAdminEmailSet();
+  if (allowedEmails.size === 0) {
+    return false;
+  }
+
+  const user = await currentUser();
+  if (!user) {
+    return false;
+  }
+
+  return user.emailAddresses.some(
+    (email) =>
+      email.verification?.status === "verified" &&
+      allowedEmails.has(email.emailAddress.trim().toLowerCase())
+  );
+}
+
+/**
+ * Checks whether the current user can see/access the Founder Admin panel.
+ * Strictly allows SUPER_ADMIN_CLERK_IDS or verified emails in SUPER_ADMIN_EMAILS.
+ */
+export async function isCurrentUserSuperAdmin(): Promise<boolean> {
+  if (isLocalPreviewMode()) {
+    return true;
+  }
+
+  const { userId } = await auth();
+  if (!userId) {
+    return false;
+  }
+
+  return isClerkUserSuperAdmin(userId);
+}
+
 /**
  * Defense-in-depth guard for Founder Super-Admin pages and API routes (/admin, /api/admin/*).
  */
@@ -118,8 +167,8 @@ export async function requireSuperAdmin(): Promise<{ userId: string }> {
     throw new AuthError(401, "Authentication required", "UNAUTHENTICATED");
   }
 
-  const admins = getSuperAdminIdSet();
-  if (!admins.has(userId)) {
+  const allowed = await isClerkUserSuperAdmin(userId);
+  if (!allowed) {
     throw new AuthError(403, "Super admin access required", "FORBIDDEN");
   }
 

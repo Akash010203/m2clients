@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthError } from "@/lib/auth";
+import { AuthError, isCurrentUserSuperAdmin } from "@/lib/auth";
 import { requireClinicOsContext } from "@/lib/clinic-os/auth";
 import {
   PREVIEW_CLINIC_ID,
@@ -31,6 +31,7 @@ export default async function ClinicOsLayout({
         dentalCity={dental?.city ?? "Bhopal"}
         vetCity={vet?.city ?? "Bhopal"}
         lockedSpecialty="dental"
+        isSuperAdmin
         preview
       >
         {children}
@@ -38,6 +39,7 @@ export default async function ClinicOsLayout({
     );
   }
 
+  const isSuperAdmin = await isCurrentUserSuperAdmin();
   let clinicName = "Clinic OS";
   let city = "Bhopal";
   let lockedSpecialty: "dental" | "vet" = "dental";
@@ -69,12 +71,14 @@ export default async function ClinicOsLayout({
             >
               Reception Desk
             </Link>
-            <Link
-              href="/admin"
-              className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md"
-            >
-              Founder Admin
-            </Link>
+            {isSuperAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md"
+              >
+                Founder Admin
+              </Link>
+            )}
           </div>
         </LiquidGlass>
       </div>
@@ -88,6 +92,7 @@ export default async function ClinicOsLayout({
       dentalCity={city}
       vetCity={city}
       lockedSpecialty={lockedSpecialty}
+      isSuperAdmin={isSuperAdmin}
       preview={false}
     >
       {children}
