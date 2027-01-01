@@ -223,20 +223,28 @@ export default async function HomePage() {
             </div>
           </div>
         ) : (
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 space-y-3">
             <Link
-              href="/sign-in"
-              className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.03] active:scale-[0.97]"
+              href="/demo"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:scale-[1.02] active:scale-[0.98]"
             >
-              Reception Sign In
+              Open Live Pitch Demo (No Login)
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link
-              href="/sign-up"
-              className="glass-pill inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-sm font-semibold text-slate-800"
-            >
-              Create Account
-            </Link>
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Link
+                href="/sign-in"
+                className="glass-pill inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full px-5 text-sm font-semibold text-slate-800"
+              >
+                Staff / Founder Sign In
+              </Link>
+              <Link
+                href="/sign-up"
+                className="glass-pill inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full px-5 text-sm font-semibold text-slate-800"
+              >
+                Create Account
+              </Link>
+            </div>
           </div>
         )}
       </LiquidGlass>
