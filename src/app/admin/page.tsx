@@ -169,7 +169,7 @@ export default async function AdminDashboardPage() {
               blur={0.9}
               className="flex flex-col justify-between gap-4 p-5"
             >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-bold text-slate-900">
@@ -211,7 +211,7 @@ export default async function AdminDashboardPage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+                <div className="flex flex-wrap items-center gap-2">
                   {(() => {
                     const isSample = Boolean(
                       clinic.clerk_org_id?.startsWith("sample_")
