@@ -115,11 +115,14 @@ export async function PATCH(
         typeof updates.management_enabled === "boolean"
           ? updates.management_enabled
           : Boolean(clinic.management_enabled);
-      if (!nextMessaging && !nextManagement) {
+      const nextCashier =
+        typeof updates.cashier_enabled === "boolean"
+          ? updates.cashier_enabled
+          : Boolean(clinic.cashier_enabled);
+      if (!nextMessaging && !nextManagement && !nextCashier) {
         return NextResponse.json(
           {
-            error:
-              "Enable at least one module: Messaging & Reviews or Management System.",
+            error: "Enable at least one module.",
           },
           { status: 400 }
         );
@@ -144,7 +147,7 @@ export async function PATCH(
     const { data: existing } = await admin
       .from("clinics")
       .select(
-        "specialty, slug, google_review_url, doctor_whatsapp, messaging_enabled, management_enabled"
+        "specialty, slug, google_review_url, doctor_whatsapp, messaging_enabled, management_enabled, cashier_enabled"
       )
       .eq("id", id)
       .maybeSingle();
@@ -172,13 +175,14 @@ export async function PATCH(
       typeof updates.management_enabled === "boolean"
         ? updates.management_enabled
         : Boolean(existing.management_enabled);
+    const nextCashier =
+      typeof updates.cashier_enabled === "boolean"
+        ? updates.cashier_enabled
+        : Boolean(existing.cashier_enabled);
 
-    if (!nextMessaging && !nextManagement) {
+    if (!nextMessaging && !nextManagement && !nextCashier) {
       return NextResponse.json(
-        {
-          error:
-            "Enable at least one module: Messaging & Reviews or Management System.",
-        },
+        { error: "Enable at least one module." },
         { status: 400 }
       );
     }

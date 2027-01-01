@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, RotateCcw, Save, Send } from "lucide-react";
 import type { ClinicRow, Specialty, WhatsAppMode } from "@/lib/types";
 import { slugifyBusinessName } from "@/lib/validation";
 import { CloudinaryLogoUploader } from "@/components/admin/CloudinaryLogoUploader";
@@ -81,66 +82,169 @@ export function ClinicConfigForm({
       ? Boolean(initialClinic.management_enabled)
       : defaultSpecialty === "dental" ||
           defaultSpecialty === "vet" ||
-          defaultSpecialty === "gym"
+          defaultSpecialty === "gym" ||
+          defaultSpecialty === "cafe"
+  );
+  const [cashierEnabled, setCashierEnabled] = useState(
+    initialClinic
+      ? Boolean(initialClinic.cashier_enabled)
+      : defaultSpecialty === "cafe"
   );
   const [isActive, setIsActive] = useState(initialClinic?.is_active ?? true);
 
   const hasManagementModule =
-    specialty === "dental" || specialty === "vet" || specialty === "gym";
+    specialty === "dental" ||
+    specialty === "vet" ||
+    specialty === "gym" ||
+    specialty === "cafe";
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
 
-  // Live Fast2SMS Test State
-  const [testPhone, setTestPhone] = useState(
-    initialClinic?.doctor_whatsapp ?? ""
-  );
-  const [testTemplateField, setTestTemplateField] = useState<
-    | "tpl_recall_id"
-    | "tpl_feedback_id"
-    | "tpl_consent_id"
-    | "tpl_doctor_alert_id"
-    | "tpl_weekly_digest_id"
-  >("tpl_recall_id");
-  const [testingWa, setTestingWa] = useState(false);
-  const [testResult, setTestResult] = useState<string | null>(null);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
+  const currentSnapshot = {
+    name,
+    slug,
+    specialty,
+    city,
+    logoUrl,
+    doctorName,
+    doctorWhatsapp,
+    googleReviewUrl,
+    timings,
+    address,
+    whatsappMode,
+    aiAutoReply,
+    phoneNumberId,
+    tplRecallId,
+    tplFeedbackId,
+    tplConsentId,
+    tplDoctorAlertId,
+    tplWeeklyDigestId,
+    monthlyMsgCap,
+    messagingEnabled,
+    managementEnabled,
+    cashierEnabled,
+    isActive,
+  };
+
+  type ConfigSnapshot = typeof currentSnapshot;
+
+  const [savedSnapshot, setSavedSnapshot] = useState<ConfigSnapshot>(() => ({
+    name,
+    slug,
+    specialty,
+    city,
+    logoUrl,
+    doctorName,
+    doctorWhatsapp,
+    googleReviewUrl,
+    timings,
+    address,
+    whatsappMode,
+    aiAutoReply,
+    phoneNumberId,
+    tplRecallId,
+    tplFeedbackId,
+    tplConsentId,
+    tplDoctorAlertId,
+    tplWeeklyDigestId,
+    monthlyMsgCap,
+    messagingEnabled,
+    managementEnabled,
+    cashierEnabled,
+    isActive,
+  }));
+  const [previousSnapshot, setPreviousSnapshot] =
+    useState<ConfigSnapshot | null>(null);
+
+  const isDirty =
+    mode === "edit" &&
+    JSON.stringify(currentSnapshot) !== JSON.stringify(savedSnapshot);
+
+  function applySnapshot(snap: ConfigSnapshot) {
+    setName(snap.name);
+    setSlug(snap.slug);
+    setSpecialty(snap.specialty);
+    setCity(snap.city);
+    setLogoUrl(snap.logoUrl);
+    setDoctorName(snap.doctorName);
+    setDoctorWhatsapp(snap.doctorWhatsapp);
+    setGoogleReviewUrl(snap.googleReviewUrl);
+    setTimings(snap.timings);
+    setAddress(snap.address);
+    setWhatsappMode(snap.whatsappMode);
+    setAiAutoReply(snap.aiAutoReply);
+    setPhoneNumberId(snap.phoneNumberId);
+    setTplRecallId(snap.tplRecallId);
+    setTplFeedbackId(snap.tplFeedbackId);
+    setTplConsentId(snap.tplConsentId);
+    setTplDoctorAlertId(snap.tplDoctorAlertId);
+    setTplWeeklyDigestId(snap.tplWeeklyDigestId);
+    setMonthlyMsgCap(snap.monthlyMsgCap);
+    setMessagingEnabled(snap.messagingEnabled);
+    setManagementEnabled(snap.managementEnabled);
+    setCashierEnabled(snap.cashierEnabled);
+    setIsActive(snap.isActive);
+  }
+
+  function handleUndoUnsaved() {
+    applySnapshot(savedSnapshot);
     setError(null);
-    setSavedMsg(null);
+    setSavedMsg("Reverted unsaved changes.");
+  }
 
-    const payload = {
+  function buildPayloadFromSnapshot(snap: ConfigSnapshot) {
+    const snapHasMgmt =
+      snap.specialty === "dental" ||
+      snap.specialty === "vet" ||
+      snap.specialty === "gym" ||
+      snap.specialty === "cafe";
+    return {
       ...(mode === "create" ? { clerk_org_id: clerkOrgId.trim() } : {}),
-      ...(specialty === "cafe"
-        ? { slug: slug.trim().toLowerCase() || null }
+      ...(snap.specialty === "cafe"
+        ? { slug: snap.slug.trim().toLowerCase() || null }
         : mode === "create"
           ? { slug: null }
           : {}),
-      name: name.trim(),
-      specialty,
-      city: city.trim(),
-      logo_url: logoUrl.trim() || null,
-      doctor_name: doctorName.trim(),
-      doctor_whatsapp: doctorWhatsapp.trim(),
-      google_review_url: googleReviewUrl.trim() || null,
-      clinic_timings_text: timings.trim() || null,
-      clinic_address_text: address.trim() || null,
-      whatsapp_mode: whatsappMode,
-      ai_auto_reply_enabled: aiAutoReply,
-      fast2sms_phone_number_id: phoneNumberId.trim() || null,
-      tpl_recall_id: tplRecallId.trim() || null,
-      tpl_feedback_id: tplFeedbackId.trim() || null,
-      tpl_consent_id: tplConsentId.trim() || null,
-      tpl_doctor_alert_id: tplDoctorAlertId.trim() || null,
-      tpl_weekly_digest_id: tplWeeklyDigestId.trim() || null,
-      monthly_msg_cap: Number(monthlyMsgCap) || 1500,
-      messaging_enabled: messagingEnabled,
-      management_enabled: hasManagementModule ? managementEnabled : false,
-      is_active: isActive,
+      name: snap.name.trim(),
+      specialty: snap.specialty,
+      city: snap.city.trim(),
+      logo_url: snap.logoUrl.trim() || null,
+      doctor_name: snap.doctorName.trim(),
+      doctor_whatsapp: snap.doctorWhatsapp.trim(),
+      google_review_url: snap.googleReviewUrl.trim() || null,
+      clinic_timings_text: snap.timings.trim() || null,
+      clinic_address_text: snap.address.trim() || null,
+      whatsapp_mode: snap.whatsappMode,
+      ai_auto_reply_enabled: snap.aiAutoReply,
+      fast2sms_phone_number_id: snap.phoneNumberId.trim() || null,
+      tpl_recall_id: snap.tplRecallId.trim() || null,
+      tpl_feedback_id: snap.tplFeedbackId.trim() || null,
+      tpl_consent_id: snap.tplConsentId.trim() || null,
+      tpl_doctor_alert_id: snap.tplDoctorAlertId.trim() || null,
+      tpl_weekly_digest_id: snap.tplWeeklyDigestId.trim() || null,
+      monthly_msg_cap: Number(snap.monthlyMsgCap) || 1500,
+      messaging_enabled: snap.messagingEnabled,
+      management_enabled: snapHasMgmt ? snap.managementEnabled : false,
+      cashier_enabled: snap.specialty === "cafe" ? snap.cashierEnabled : false,
+      is_active: snap.isActive,
     };
+  }
+
+  async function persistSnapshot(
+    snap: ConfigSnapshot,
+    options?: { isUndoLastSave?: boolean }
+  ) {
+    setSaving(true);
+    setError(null);
+    setSavedMsg(null);
+    const payload = buildPayloadFromSnapshot(snap);
 
     try {
       const endpoint =
@@ -168,7 +272,16 @@ export function ClinicConfigForm({
         router.push(`/admin/clinics/${data.clinic.id}`);
         router.refresh();
       } else {
-        setSavedMsg("Clinic configuration saved.");
+        if (options?.isUndoLastSave) {
+          applySnapshot(snap);
+          setSavedSnapshot(snap);
+          setPreviousSnapshot(null);
+          setSavedMsg("Last save undone — previous configuration restored.");
+        } else {
+          setPreviousSnapshot(savedSnapshot);
+          setSavedSnapshot(snap);
+          setSavedMsg("Clinic configuration saved.");
+        }
         router.refresh();
       }
     } catch {
@@ -176,6 +289,30 @@ export function ClinicConfigForm({
     } finally {
       setSaving(false);
     }
+  }
+
+  // Live Fast2SMS Test State
+  const [testPhone, setTestPhone] = useState(
+    initialClinic?.doctor_whatsapp ?? ""
+  );
+  const [testTemplateField, setTestTemplateField] = useState<
+    | "tpl_recall_id"
+    | "tpl_feedback_id"
+    | "tpl_consent_id"
+    | "tpl_doctor_alert_id"
+    | "tpl_weekly_digest_id"
+  >("tpl_recall_id");
+  const [testingWa, setTestingWa] = useState(false);
+  const [testResult, setTestResult] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await persistSnapshot(currentSnapshot);
+  }
+
+  async function handleUndoLastSave() {
+    if (!previousSnapshot) return;
+    await persistSnapshot(previousSnapshot, { isUndoLastSave: true });
   }
 
   async function handleTestWhatsApp() {
@@ -224,9 +361,22 @@ export function ClinicConfigForm({
           </div>
         )}
         {savedMsg && (
-          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            {savedMsg}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              {savedMsg}
+            </span>
+            {previousSnapshot && !isDirty && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleUndoLastSave()}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-3 text-xs font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-100 disabled:opacity-60"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Undo Last Save
+              </button>
+            )}
           </div>
         )}
 
@@ -516,14 +666,18 @@ export function ClinicConfigForm({
                   <p className="text-xs font-bold text-slate-900">
                     {specialty === "gym"
                       ? "Gym Management OS (/gym)"
-                      : specialty === "vet"
-                        ? "Vet Clinic Management OS (/clinic)"
-                        : "Dental Clinic Management OS (/clinic)"}
+                      : specialty === "cafe"
+                        ? "2. Cafe POS & Kitchen (/cafe/pos)"
+                        : specialty === "vet"
+                          ? "Vet Clinic Management OS (/clinic)"
+                          : "Dental Clinic Management OS (/clinic)"}
                   </p>
                   <p className="text-[11px] text-slate-600">
                     {specialty === "gym"
                       ? "Members, plans, attendance, leads CRM, billing, expenses & staff."
-                      : "Patients/pets, appointments, tooth/exam chart, split insurance billing & staff."}
+                      : specialty === "cafe"
+                        ? "Menu, tables, dine-in/takeaway POS, KDS kitchen display & loyalty points."
+                        : "Patients/pets, appointments, tooth/exam chart, split insurance billing & staff."}
                   </p>
                 </div>
               </label>
@@ -531,9 +685,28 @@ export function ClinicConfigForm({
               <div className="rounded-2xl border border-white/70 bg-white/40 p-3 text-[11px] text-slate-500">
                 <p className="font-bold text-slate-700">Management System OS</p>
                 <p className="mt-0.5">
-                  Separate full management OS is currently available for Dental, Vet, and Gym accounts.
+                  Separate full management OS is currently available for Dental, Vet, Gym, and Cafe accounts.
                 </p>
               </div>
+            )}
+
+            {specialty === "cafe" && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/90 bg-white/75 p-3 sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={cashierEnabled}
+                  onChange={(e) => setCashierEnabled(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600"
+                />
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    3. Cashier System, Cash Drawer &amp; Receipts (/cafe/cashier)
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    Open/close shifts (Z-Report), cash-in/cash-out, change calculator, split UPI/Cash/Card payments, refunds &amp; thermal GST receipts.
+                  </p>
+                </div>
+              </label>
             )}
           </div>
 
@@ -680,16 +853,88 @@ export function ClinicConfigForm({
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition active:scale-[0.97] disabled:opacity-60 sm:w-auto"
-        >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {mode === "create" ? "Create Clinic" : "Save Changes"}
-        </button>
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition active:scale-[0.97] disabled:opacity-60 sm:w-auto"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            {mode === "create" ? "Create Clinic" : "Save Changes"}
+          </button>
+
+          {mode === "edit" && (
+            <button
+              type="button"
+              disabled={saving || (!isDirty && !previousSnapshot)}
+              onClick={() => {
+                if (isDirty) handleUndoUnsaved();
+                else if (previousSnapshot) void handleUndoLastSave();
+              }}
+              className="glass-pill inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-bold text-slate-800 disabled:opacity-45 sm:w-auto"
+            >
+              <RotateCcw className="h-4 w-4 text-sky-700" />
+              {isDirty
+                ? "Undo Changes"
+                : previousSnapshot
+                  ? "Undo Last Save"
+                  : "Undo"}
+            </button>
+          )}
+        </div>
         </form>
       </LiquidGlass>
+
+      {/* Sticky floating Save & Undo bar when any setting has unsaved edits */}
+      {mounted &&
+        isDirty &&
+        createPortal(
+          <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 pointer-events-none">
+            <div
+              className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-2 rounded-[26px] border border-white/95 px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:justify-between"
+              style={{
+                background: "rgba(255, 255, 255, 0.9)",
+                backdropFilter: "blur(22px) saturate(1.85)",
+                WebkitBackdropFilter: "blur(22px) saturate(1.85)",
+                boxShadow:
+                  "inset 1.5px 1.5px 1px rgba(255,255,255,0.98), 0 18px 46px rgba(15,23,42,0.2)",
+              }}
+            >
+              <span className="text-xs font-bold text-slate-800">
+                You have unsaved configuration changes
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleUndoUnsaved}
+                  className="glass-pill inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold text-slate-800 sm:flex-none"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-sky-700" />
+                  Undo
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void persistSnapshot(currentSnapshot)}
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-5 text-xs font-bold text-white shadow-md shadow-blue-500/25 disabled:opacity-60 sm:flex-none"
+                >
+                  {saving ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Save className="h-3.5 w-3.5" />
+                  )}
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Live Fast2SMS Test Utility (Edit mode only) */}
       {mode === "edit" && initialClinic && (

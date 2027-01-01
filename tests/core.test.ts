@@ -403,6 +403,10 @@ import {
   dcInvoiceCreateSchema,
   dcReviewSchema,
 } from "../src/lib/clinic-os/validation";
+import {
+  calculateCafeOrderTotals,
+  cafeShiftActionSchema,
+} from "../src/lib/cafe/validation";
 
 test("Excel/CSV/PDF phone extractor normalizes, deduplicates, and filters invalid numbers", () => {
   const messySheet = [
@@ -687,5 +691,56 @@ test("Independent module switches enforce Messaging Only, Management Only, Both,
   assert.equal(
     clinicConfigSchema.safeParse({ ...base, messaging_enabled: false, management_enabled: false }).success,
     false
+  );
+});
+
+test("Cafe POS server-authoritative GST split (9%+9%), Earn-XOR-Redeem loyalty & Cashier shift schemas", () => {
+  // Earn 10% when redeeming 0
+  const earnOrder = calculateCafeOrderTotals({
+    subtotal: 500,
+    discountAmount: 0,
+    requestedRedeemPoints: 0,
+    availablePoints: 100,
+    hasCustomer: true,
+    gstRate: 18,
+  });
+  assert.equal(earnOrder.cgstAmount, 45);
+  assert.equal(earnOrder.sgstAmount, 45);
+  assert.equal(earnOrder.totalAmount, 590);
+  assert.equal(earnOrder.pointsRedeemed, 0);
+  assert.equal(earnOrder.pointsEarned, 59);
+
+  // Redeem clamps to available points and earns 0 (Earn XOR Redeem)
+  const redeemOrder = calculateCafeOrderTotals({
+    subtotal: 500,
+    discountAmount: 50,
+    requestedRedeemPoints: 200,
+    availablePoints: 80,
+    hasCustomer: true,
+    gstRate: 18,
+  });
+  assert.equal(redeemOrder.pointsRedeemed, 80);
+  assert.equal(redeemOrder.pointsEarned, 0);
+  assert.equal(redeemOrder.cgstAmount, 33.3);
+  assert.equal(redeemOrder.sgstAmount, 33.3);
+  assert.equal(redeemOrder.totalAmount, 436.6);
+
+  assert.equal(
+    cafeShiftActionSchema.safeParse({
+      action: "open",
+      cashier_name: "Kabir",
+      opening_float: 2000,
+    }).success,
+    true
+  );
+  assert.equal(
+    cafeShiftActionSchema.safeParse({
+      action: "drawer_entry",
+      shiftId: "85000000-0000-4000-8000-000000000001",
+      entry_type: "cash_out",
+      amount: 180,
+      reason: "Milk delivery",
+    }).success,
+    true
   );
 });

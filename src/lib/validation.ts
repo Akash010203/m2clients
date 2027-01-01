@@ -177,16 +177,17 @@ const clinicConfigBaseSchema = z.object({
   monthly_msg_cap: z.number().int().min(50).max(50000).default(1500),
   messaging_enabled: z.boolean().default(true),
   management_enabled: z.boolean().default(false),
+  cashier_enabled: z.boolean().default(false),
   is_active: z.boolean().default(true),
 });
 
 export const clinicConfigSchema = clinicConfigBaseSchema.superRefine(
   (data, ctx) => {
-    if (!data.messaging_enabled && !data.management_enabled) {
+    if (!data.messaging_enabled && !data.management_enabled && !data.cashier_enabled) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["messaging_enabled"],
-        message: "Enable at least one module: Messaging & Reviews or Management System",
+        message: "Enable at least one module",
       });
     }
     if (data.specialty !== "cafe") return;

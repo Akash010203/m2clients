@@ -81,6 +81,7 @@ export async function POST(req: Request) {
         tpl_weekly_digest_id: input.tpl_weekly_digest_id ?? null,
         messaging_enabled: input.messaging_enabled,
         management_enabled: input.management_enabled,
+        cashier_enabled: input.cashier_enabled,
         created_at: new Date().toISOString(),
       };
       store.clinics.unshift(created);

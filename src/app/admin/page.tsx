@@ -230,15 +230,41 @@ export default async function AdminDashboardPage() {
                       Open Gym OS
                     </Link>
                   )}
-                  {clinic.specialty === "cafe" && clinic.messaging_enabled !== false && (
+                  {clinic.specialty === "cafe" && (
                     <>
-                      <Link
-                        href="/cafe"
-                        className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm"
-                      >
-                        Open Cafe
-                      </Link>
-                      {clinic.slug && (
+                      {(clinic.messaging_enabled !== false ||
+                        clinic.management_enabled ||
+                        clinic.cashier_enabled) && (
+                        <Link
+                          href={
+                            clinic.messaging_enabled !== false
+                              ? "/cafe"
+                              : clinic.management_enabled
+                                ? "/cafe/pos"
+                                : "/cafe/cashier"
+                          }
+                          className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-amber-500 to-orange-500 px-3.5 text-xs font-bold text-white shadow-sm"
+                        >
+                          Open Cafe
+                        </Link>
+                      )}
+                      {clinic.management_enabled && (
+                        <Link
+                          href="/cafe/pos"
+                          className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-slate-800"
+                        >
+                          POS
+                        </Link>
+                      )}
+                      {clinic.cashier_enabled && (
+                        <Link
+                          href="/cafe/cashier"
+                          className="glass-pill inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-bold text-emerald-800"
+                        >
+                          Cashier
+                        </Link>
+                      )}
+                      {clinic.slug && clinic.messaging_enabled !== false && (
                         <a
                           href={`/r/${clinic.slug}`}
                           target="_blank"

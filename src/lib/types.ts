@@ -60,6 +60,7 @@ export interface ClinicRow {
   monthly_msg_cap: number;
   messaging_enabled: boolean;
   management_enabled: boolean;
+  cashier_enabled?: boolean;
   is_active: boolean;
   created_at: string;
 }
