@@ -198,6 +198,18 @@ export default async function HomePage() {
               >
                 Gym Management OS (/gym)
               </Link>
+              <Link
+                href="/clinic?niche=dental"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-sky-800"
+              >
+                Dental Clinic OS (/clinic)
+              </Link>
+              <Link
+                href="/clinic?niche=vet"
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-bold text-emerald-800"
+              >
+                Vet Clinic OS (/clinic?niche=vet)
+              </Link>
               <a
                 href="/api/health"
                 target="_blank"

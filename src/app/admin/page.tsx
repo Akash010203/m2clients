@@ -189,6 +189,22 @@ export default async function AdminDashboardPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+                  {clinic.specialty === "dental" && (
+                    <Link
+                      href="/clinic?niche=dental"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
+                    >
+                      Dental OS
+                    </Link>
+                  )}
+                  {clinic.specialty === "vet" && (
+                    <Link
+                      href="/clinic?niche=vet"
+                      className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-emerald-500 to-teal-600 px-3.5 text-xs font-bold text-white shadow-sm"
+                    >
+                      Vet OS
+                    </Link>
+                  )}
                   {clinic.specialty === "gym" && (
                     <Link
                       href="/gym"

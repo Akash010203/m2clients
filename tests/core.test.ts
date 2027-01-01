@@ -397,6 +397,12 @@ import {
   gymManualInvoiceSchema,
   gymStaffActionSchema,
 } from "../src/lib/gym/validation";
+import {
+  ageYearsFromDob,
+  calculateSplitInvoiceTotals,
+  dcInvoiceCreateSchema,
+  dcReviewSchema,
+} from "../src/lib/clinic-os/validation";
 
 test("Excel/CSV/PDF phone extractor normalizes, deduplicates, and filters invalid numbers", () => {
   const messySheet = [
@@ -601,6 +607,57 @@ test("Gym OS invoice totals (discount before GST, paid/partial/overdue) and Zod 
 
   assert.equal(
     gymManualInvoiceSchema.safeParse({ subtotal: 500 }).success,
+    false
+  );
+});
+
+test("Dental & Vet Clinic OS split billing, age check, typed invoice & 3-metric review schemas", () => {
+  const split = calculateSplitInvoiceTotals({
+    subtotal: 13000,
+    discount: 500,
+    penalty: 250,
+    insuranceCharge: 7000,
+    initialPayment: 3500,
+  });
+  assert.equal(split.totalAmount, 12750);
+  assert.equal(split.patientCharge, 5750);
+  assert.equal(split.insuranceCharge, 7000);
+  assert.equal(split.dueAmount, 9250);
+  assert.equal(split.status, "partial");
+
+  assert.equal(ageYearsFromDob("2016-08-22", "2027-01-01"), 10);
+  assert.equal(ageYearsFromDob("1995-01-01", "2027-01-01"), 32);
+
+  const manualDcInv = dcInvoiceCreateSchema.safeParse({
+    customer_name: "Walk-in Patient",
+    customer_phone: "+91 98260 55443",
+    item_summary: "Consultation + Scaling",
+    subtotal: 1500,
+    discount: 0,
+    penalty: 0,
+    insurance_charge: 500,
+    initial_payment: 1000,
+    payment_method: "upi",
+  });
+  assert.equal(manualDcInv.success, true);
+
+  assert.equal(
+    dcReviewSchema.safeParse({
+      doctor_name: "Dr. Ananya Verma",
+      professionalism: 5,
+      communication: 5,
+      cleanliness: 5,
+      comment: "Great care!",
+    }).success,
+    true
+  );
+  assert.equal(
+    dcReviewSchema.safeParse({
+      doctor_name: "Dr. Ananya Verma",
+      professionalism: 6,
+      communication: 5,
+      cleanliness: 5,
+    }).success,
     false
   );
 });
