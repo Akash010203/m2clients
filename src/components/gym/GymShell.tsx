@@ -84,7 +84,7 @@ export function GymShell({ gymName, city, preview, children }: GymShellProps) {
                   Preview
                 </span>
               ) : (
-                <UserButton afterSignOutUrl="/" />
+                <UserButton />
               )}
             </div>
           </div>

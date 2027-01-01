@@ -146,7 +146,7 @@ function ClinicShellInner({
               >
                 Admin
               </Link>
-              {!preview && <UserButton afterSignOutUrl="/" />}
+              {!preview && <UserButton />}
             </div>
           </div>
         </LiquidGlass>

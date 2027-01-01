@@ -103,7 +103,7 @@ export default async function AdminLayout({
                   Preview
                 </span>
               ) : (
-                <UserButton afterSignOutUrl="/" />
+                <UserButton />
               )}
             </div>
           </div>

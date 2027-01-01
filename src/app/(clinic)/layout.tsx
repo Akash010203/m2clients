@@ -77,7 +77,7 @@ export default async function ClinicLayout({
             />
           </div>
           <div className="mt-6 flex items-center justify-center gap-4 border-t border-white/70 pt-4 text-xs text-slate-600">
-            <UserButton afterSignOutUrl="/" />
+            <UserButton />
             {isSuperAdmin && (
               <Link
                 href="/admin"
@@ -196,7 +196,7 @@ export default async function ClinicLayout({
                       afterSelectOrganizationUrl="/desk"
                     />
                   </div>
-                  <UserButton afterSignOutUrl="/" />
+                  <UserButton />
                 </>
               )}
             </div>

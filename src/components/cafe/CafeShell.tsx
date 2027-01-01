@@ -102,7 +102,7 @@ export function CafeShell({
                   Preview
                 </span>
               ) : (
-                <UserButton afterSignOutUrl="/" />
+                <UserButton />
               )}
             </div>
           </div>

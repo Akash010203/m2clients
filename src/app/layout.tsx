@@ -54,5 +54,5 @@ export default function RootLayout({
     return shell;
   }
 
-  return <ClerkProvider>{shell}</ClerkProvider>;
+  return <ClerkProvider afterSignOutUrl="/">{shell}</ClerkProvider>;
 }
