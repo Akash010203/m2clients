@@ -43,6 +43,7 @@ npm run build
    - `002` safely adds `clinics.slug`, expands `clinics.specialty` to `('dental', 'vet', 'physio', 'gym', 'salon', 'cafe')`, and enables walk-in `static_qr` reviews (with 6-hour salted SHA-256 anti-spam `submitter_hash`).
    - `003` adds 14 additive, RLS-protected Gym OS tables (`gym_services`, `gym_plans`, `gym_members`, `gym_subscriptions`, `gym_invoices`, `gym_invoice_transactions`, `gym_enquiries`, `gym_follow_ups`, `gym_attendances`, `gym_expenses`, `gym_staff`, `gym_staff_attendances`, `gym_staff_leaves`, `gym_settings`) without touching clinic, salon, or cafe tables.
    - `004` adds 9 additive, RLS-protected Dental & Vet Clinic OS tables (`dc_staff`, `dc_procedures`, `dc_patients`, `dc_appointments`, `dc_treatments`, `dc_invoices`, `dc_payments`, `dc_insurance_claims`, `dc_reviews`).
+   - `005` (`supabase/migrations/005_module_entitlements.sql`) adds independent `messaging_enabled` and `management_enabled` toggles so each business can run **Messaging Only**, **Management System Only**, or **Both Active** from Founder Admin.
 3. In **Clerk Dashboard → Configure → Organizations**, enable Organizations (1 Organization = 1 Clinic).
 4. In **Clerk Dashboard → Integrations → Supabase**, activate the **Native Supabase Third-Party Auth integration** (adds the `role: "authenticated"` claim and passes `org_id` automatically — do NOT create legacy JWT templates).
 5. In **Supabase Dashboard → Authentication → Third-Party Auth**, add **Clerk** and paste your Clerk Frontend API domain.

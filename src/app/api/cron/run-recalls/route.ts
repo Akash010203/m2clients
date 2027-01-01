@@ -48,7 +48,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: clinicsErr.message }, { status: 500 });
   }
 
-  const activeClinics = (clinics ?? []) as ClinicRow[];
+  const activeClinics = ((clinics ?? []) as ClinicRow[]).filter(
+    (c) => c.messaging_enabled !== false
+  );
   const clinicMap = new Map(activeClinics.map((c) => [c.id, c]));
   const clinicIds = activeClinics.map((c) => c.id);
 

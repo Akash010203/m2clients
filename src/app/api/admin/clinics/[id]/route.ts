@@ -107,6 +107,23 @@ export async function PATCH(
         "doctor_whatsapp" in updates
           ? updates.doctor_whatsapp
           : clinic.doctor_whatsapp;
+      const nextMessaging =
+        typeof updates.messaging_enabled === "boolean"
+          ? updates.messaging_enabled
+          : clinic.messaging_enabled !== false;
+      const nextManagement =
+        typeof updates.management_enabled === "boolean"
+          ? updates.management_enabled
+          : Boolean(clinic.management_enabled);
+      if (!nextMessaging && !nextManagement) {
+        return NextResponse.json(
+          {
+            error:
+              "Enable at least one module: Messaging & Reviews or Management System.",
+          },
+          { status: 400 }
+        );
+      }
       if (
         nextSpecialty === "cafe" &&
         (!nextSlug || !nextGoogleUrl || !nextWhatsapp)
@@ -126,7 +143,9 @@ export async function PATCH(
     const admin = getSupabaseAdmin();
     const { data: existing } = await admin
       .from("clinics")
-      .select("specialty, slug, google_review_url, doctor_whatsapp")
+      .select(
+        "specialty, slug, google_review_url, doctor_whatsapp, messaging_enabled, management_enabled"
+      )
       .eq("id", id)
       .maybeSingle();
 
@@ -145,6 +164,24 @@ export async function PATCH(
       "doctor_whatsapp" in updates
         ? updates.doctor_whatsapp
         : existing.doctor_whatsapp;
+    const nextMessaging =
+      typeof updates.messaging_enabled === "boolean"
+        ? updates.messaging_enabled
+        : existing.messaging_enabled !== false;
+    const nextManagement =
+      typeof updates.management_enabled === "boolean"
+        ? updates.management_enabled
+        : Boolean(existing.management_enabled);
+
+    if (!nextMessaging && !nextManagement) {
+      return NextResponse.json(
+        {
+          error:
+            "Enable at least one module: Messaging & Reviews or Management System.",
+        },
+        { status: 400 }
+      );
+    }
 
     if (
       nextSpecialty === "cafe" &&

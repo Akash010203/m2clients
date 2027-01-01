@@ -35,6 +35,13 @@ export async function requireClinicOsContext(
     if (!clinic) {
       throw new AuthError(404, "No Dental or Vet clinic configured in preview", "CLINIC_NOT_FOUND");
     }
+    if (!clinic.management_enabled) {
+      throw new AuthError(
+        403,
+        "Clinic Management OS is turned OFF for this business. Turn it ON in Founder Admin → Configure.",
+        "MANAGEMENT_DISABLED"
+      );
+    }
     return {
       userId: PREVIEW_USER_ID,
       clinic: clinic as ClinicRow & { specialty: ClinicOsSpecialty },
@@ -47,6 +54,13 @@ export async function requireClinicOsContext(
       403,
       "Clinic Management OS is available for Dental & Veterinary clinics",
       "NOT_DENTAL_OR_VET"
+    );
+  }
+  if (!clinic.management_enabled) {
+    throw new AuthError(
+      403,
+      "Clinic Management OS is turned OFF for this account. Contact your administrator to enable it.",
+      "MANAGEMENT_DISABLED"
     );
   }
   return {

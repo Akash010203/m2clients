@@ -661,3 +661,31 @@ test("Dental & Vet Clinic OS split billing, age check, typed invoice & 3-metric 
     false
   );
 });
+
+test("Independent module switches enforce Messaging Only, Management Only, Both, and reject Both OFF", () => {
+  const base = {
+    clerk_org_id: "org_test_gym",
+    name: "IronPeak Test",
+    specialty: "gym" as const,
+    city: "Bhopal",
+    doctor_name: "Coach Sid",
+    doctor_whatsapp: "9826055555",
+  };
+
+  assert.equal(
+    clinicConfigSchema.safeParse({ ...base, messaging_enabled: true, management_enabled: false }).success,
+    true
+  );
+  assert.equal(
+    clinicConfigSchema.safeParse({ ...base, messaging_enabled: false, management_enabled: true }).success,
+    true
+  );
+  assert.equal(
+    clinicConfigSchema.safeParse({ ...base, messaging_enabled: true, management_enabled: true }).success,
+    true
+  );
+  assert.equal(
+    clinicConfigSchema.safeParse({ ...base, messaging_enabled: false, management_enabled: false }).success,
+    false
+  );
+});

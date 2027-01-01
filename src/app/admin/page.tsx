@@ -177,19 +177,36 @@ export default async function AdminDashboardPage() {
                     <span className="shrink-0 rounded-full border border-white/85 bg-white/60 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-700">
                       {clinic.specialty}
                     </span>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        clinic.messaging_enabled !== false && clinic.management_enabled
+                          ? "bg-indigo-100 text-indigo-800"
+                          : clinic.management_enabled
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-emerald-100 text-emerald-800"
+                      }`}
+                    >
+                      {clinic.messaging_enabled !== false && clinic.management_enabled
+                        ? "Both Active"
+                        : clinic.management_enabled
+                          ? "Management Only"
+                          : "Messaging Only"}
+                    </span>
                   </div>
                   <p className="mt-0.5 text-xs text-slate-600">
                     {clinic.doctor_name} • {clinic.city} •{" "}
-                    {clinic.specialty === "cafe"
-                      ? "Table QR Only"
-                      : clinic.whatsapp_mode === "fast2sms"
-                        ? "Fast2SMS Auto • 2-hr Review"
-                        : "Manual wa.me • 2-hr Review"}
+                    {clinic.messaging_enabled === false
+                      ? "Messaging OFF"
+                      : clinic.specialty === "cafe"
+                        ? "Table QR Only"
+                        : clinic.whatsapp_mode === "fast2sms"
+                          ? "Fast2SMS Auto • 2-hr Review"
+                          : "Manual wa.me • 2-hr Review"}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
-                  {clinic.specialty === "dental" && (
+                  {clinic.specialty === "dental" && clinic.management_enabled && (
                     <Link
                       href="/clinic?niche=dental"
                       className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
@@ -197,7 +214,7 @@ export default async function AdminDashboardPage() {
                       Dental OS
                     </Link>
                   )}
-                  {clinic.specialty === "vet" && (
+                  {clinic.specialty === "vet" && clinic.management_enabled && (
                     <Link
                       href="/clinic?niche=vet"
                       className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-emerald-500 to-teal-600 px-3.5 text-xs font-bold text-white shadow-sm"
@@ -205,7 +222,7 @@ export default async function AdminDashboardPage() {
                       Vet OS
                     </Link>
                   )}
-                  {clinic.specialty === "gym" && (
+                  {clinic.specialty === "gym" && clinic.management_enabled && (
                     <Link
                       href="/gym"
                       className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-3.5 text-xs font-bold text-white shadow-sm"
@@ -213,7 +230,7 @@ export default async function AdminDashboardPage() {
                       Open Gym OS
                     </Link>
                   )}
-                  {clinic.specialty === "cafe" && (
+                  {clinic.specialty === "cafe" && clinic.messaging_enabled !== false && (
                     <>
                       <Link
                         href="/cafe"

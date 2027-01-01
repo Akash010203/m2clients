@@ -58,6 +58,8 @@ export interface ClinicRow {
   tpl_doctor_alert_id: string | null;
   tpl_weekly_digest_id: string | null;
   monthly_msg_cap: number;
+  messaging_enabled: boolean;
+  management_enabled: boolean;
   is_active: boolean;
   created_at: string;
 }

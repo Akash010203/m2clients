@@ -175,11 +175,20 @@ const clinicConfigBaseSchema = z.object({
   tpl_doctor_alert_id: z.string().trim().max(120).optional().nullable(),
   tpl_weekly_digest_id: z.string().trim().max(120).optional().nullable(),
   monthly_msg_cap: z.number().int().min(50).max(50000).default(1500),
+  messaging_enabled: z.boolean().default(true),
+  management_enabled: z.boolean().default(false),
   is_active: z.boolean().default(true),
 });
 
 export const clinicConfigSchema = clinicConfigBaseSchema.superRefine(
   (data, ctx) => {
+    if (!data.messaging_enabled && !data.management_enabled) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["messaging_enabled"],
+        message: "Enable at least one module: Messaging & Reviews or Management System",
+      });
+    }
     if (data.specialty !== "cafe") return;
     if (!data.slug || !data.slug.trim()) {
       ctx.addIssue({

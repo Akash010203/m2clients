@@ -38,6 +38,13 @@ export default async function CafeDashboardPage() {
       }
       cafe = ctx.clinic;
     }
+    if (cafe.messaging_enabled === false) {
+      throw new AuthError(
+        403,
+        "Cafe QR Reviews is turned OFF for this business. Turn it ON in Founder Admin → Configure.",
+        "MESSAGING_DISABLED"
+      );
+    }
   } catch (err) {
     if (err instanceof AuthError && err.status === 401) {
       redirect("/sign-in");

@@ -27,6 +27,13 @@ export async function requireGymContext(): Promise<GymContext> {
     if (!gym) {
       throw new AuthError(404, "No gym configured in preview mode", "GYM_NOT_FOUND");
     }
+    if (!gym.management_enabled) {
+      throw new AuthError(
+        403,
+        "Gym Management OS is turned OFF for this business. Turn it ON in Founder Admin → Configure.",
+        "MANAGEMENT_DISABLED"
+      );
+    }
     return { userId: PREVIEW_USER_ID, gym };
   }
 
@@ -36,6 +43,13 @@ export async function requireGymContext(): Promise<GymContext> {
       403,
       "Gym Management OS is only available for Gym / Fitness accounts",
       "NOT_A_GYM"
+    );
+  }
+  if (!clinic.management_enabled) {
+    throw new AuthError(
+      403,
+      "Gym Management OS is turned OFF for this account. Contact your administrator to enable it.",
+      "MANAGEMENT_DISABLED"
     );
   }
   return { userId, gym: clinic };

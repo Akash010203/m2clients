@@ -94,6 +94,45 @@ export default async function ClinicLayout({
 
   const { clinic } = clinicContext;
 
+  if (!preview && clinic.messaging_enabled === false) {
+    const mgmtHref =
+      clinic.specialty === "gym"
+        ? "/gym"
+        : clinic.specialty === "dental" || clinic.specialty === "vet"
+          ? "/clinic"
+          : null;
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center px-4">
+        <LiquidGlass radius={30} className="max-w-md p-6 text-center">
+          <h1 className="text-lg font-bold text-slate-900">
+            Messaging &amp; Reviews Turned OFF
+          </h1>
+          <p className="mt-2 text-sm text-slate-700">
+            This business is currently on Management System Only mode. Enable Messaging &amp; Reviews in Founder Admin to use /desk recalls.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {clinic.management_enabled && mgmtHref && (
+              <Link
+                href={mgmtHref}
+                className="inline-flex min-h-[42px] items-center rounded-full bg-gradient-to-b from-sky-500 to-blue-600 px-4 text-xs font-bold text-white shadow-md"
+              >
+                Open Management OS
+              </Link>
+            )}
+            {isSuperAdmin && (
+              <Link
+                href={`/admin/clinics/${clinic.id}`}
+                className="glass-pill inline-flex min-h-[42px] items-center rounded-full px-4 text-xs font-bold text-slate-800"
+              >
+                Manage Switches
+              </Link>
+            )}
+          </div>
+        </LiquidGlass>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[100dvh] pb-[calc(6.75rem+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-30 mx-auto max-w-3xl px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:px-4">

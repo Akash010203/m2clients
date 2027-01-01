@@ -79,6 +79,8 @@ export async function POST(req: Request) {
         tpl_consent_id: input.tpl_consent_id ?? null,
         tpl_doctor_alert_id: input.tpl_doctor_alert_id ?? null,
         tpl_weekly_digest_id: input.tpl_weekly_digest_id ?? null,
+        messaging_enabled: input.messaging_enabled,
+        management_enabled: input.management_enabled,
         created_at: new Date().toISOString(),
       };
       store.clinics.unshift(created);

@@ -73,7 +73,20 @@ export function ClinicConfigForm({
   const [monthlyMsgCap, setMonthlyMsgCap] = useState(
     String(initialClinic?.monthly_msg_cap ?? 1500)
   );
+  const [messagingEnabled, setMessagingEnabled] = useState(
+    initialClinic ? initialClinic.messaging_enabled !== false : true
+  );
+  const [managementEnabled, setManagementEnabled] = useState(
+    initialClinic
+      ? Boolean(initialClinic.management_enabled)
+      : defaultSpecialty === "dental" ||
+          defaultSpecialty === "vet" ||
+          defaultSpecialty === "gym"
+  );
   const [isActive, setIsActive] = useState(initialClinic?.is_active ?? true);
+
+  const hasManagementModule =
+    specialty === "dental" || specialty === "vet" || specialty === "gym";
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -124,6 +137,8 @@ export function ClinicConfigForm({
       tpl_doctor_alert_id: tplDoctorAlertId.trim() || null,
       tpl_weekly_digest_id: tplWeeklyDigestId.trim() || null,
       monthly_msg_cap: Number(monthlyMsgCap) || 1500,
+      messaging_enabled: messagingEnabled,
+      management_enabled: hasManagementModule ? managementEnabled : false,
       is_active: isActive,
     };
 
@@ -408,8 +423,133 @@ export function ClinicConfigForm({
           </div>
         </div>
 
+        {/* Independent Module Switches: Messaging Only / Management Only / Both */}
+        <div className="space-y-3 rounded-2xl border border-sky-200/90 bg-sky-50/55 p-4 backdrop-blur-sm">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Enabled Modules (Turn ON / OFF Manually)
+              </h2>
+              <p className="text-[11px] text-slate-600">
+                Sell Messaging Only, Management System Only, or Both together per business.
+              </p>
+            </div>
+            {hasManagementModule && (
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMessagingEnabled(true);
+                    setManagementEnabled(false);
+                  }}
+                  className={`min-h-[32px] rounded-full px-3 text-[11px] font-bold transition ${
+                    messagingEnabled && !managementEnabled
+                      ? "bg-slate-900 text-white"
+                      : "glass-pill text-slate-700"
+                  }`}
+                >
+                  Messaging Only
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMessagingEnabled(false);
+                    setManagementEnabled(true);
+                  }}
+                  className={`min-h-[32px] rounded-full px-3 text-[11px] font-bold transition ${
+                    !messagingEnabled && managementEnabled
+                      ? "bg-slate-900 text-white"
+                      : "glass-pill text-slate-700"
+                  }`}
+                >
+                  Management Only
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMessagingEnabled(true);
+                    setManagementEnabled(true);
+                  }}
+                  className={`min-h-[32px] rounded-full px-3 text-[11px] font-bold transition ${
+                    messagingEnabled && managementEnabled
+                      ? "bg-gradient-to-b from-sky-500 to-blue-600 text-white shadow-sm"
+                      : "glass-pill text-slate-700"
+                  }`}
+                >
+                  Both Active
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/90 bg-white/75 p-3">
+              <input
+                type="checkbox"
+                checked={messagingEnabled}
+                onChange={(e) => setMessagingEnabled(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600"
+              />
+              <div>
+                <p className="text-xs font-bold text-slate-900">
+                  {specialty === "cafe"
+                    ? "Cafe Table QR Reviews (/r/[slug] & /cafe)"
+                    : "Messaging & Reviews OS (/desk, /due, /history)"}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  {specialty === "cafe"
+                    ? "Static table QR, A5 standee PNGs, Google routing & 1–3★ manager alerts."
+                    : "Recalls, 2-hr Google review router, zero-OTP consents & Fast2SMS / wa.me reminders."}
+                </p>
+              </div>
+            </label>
+
+            {hasManagementModule ? (
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/90 bg-white/75 p-3">
+                <input
+                  type="checkbox"
+                  checked={managementEnabled}
+                  onChange={(e) => setManagementEnabled(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600"
+                />
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    {specialty === "gym"
+                      ? "Gym Management OS (/gym)"
+                      : specialty === "vet"
+                        ? "Vet Clinic Management OS (/clinic)"
+                        : "Dental Clinic Management OS (/clinic)"}
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    {specialty === "gym"
+                      ? "Members, plans, attendance, leads CRM, billing, expenses & staff."
+                      : "Patients/pets, appointments, tooth/exam chart, split insurance billing & staff."}
+                  </p>
+                </div>
+              </label>
+            ) : (
+              <div className="rounded-2xl border border-white/70 bg-white/40 p-3 text-[11px] text-slate-500">
+                <p className="font-bold text-slate-700">Management System OS</p>
+                <p className="mt-0.5">
+                  Separate full management OS is currently available for Dental, Vet, and Gym accounts.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {!messagingEnabled && (
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
+              Messaging &amp; Reviews is turned OFF — automated WhatsApp crons and /desk recalls are paused for this business.
+            </p>
+          )}
+        </div>
+
         {/* Fast2SMS & AI Configuration */}
-        <div className="space-y-4 border-t border-white/75 pt-5">
+        <div
+          className={`space-y-4 border-t border-white/75 pt-5 transition ${
+            messagingEnabled ? "" : "opacity-55"
+          }`}
+        >
           <h2 className="text-sm font-bold text-slate-900">
             WhatsApp (Fast2SMS) &amp; Quota Configuration
           </h2>
